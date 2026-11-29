@@ -1,5 +1,5 @@
 """
-SPEC-003 — Hammer-Forged Inkling-2-Mini (Q4_G32 / Q2_G32) Forge Engine
+SPEC-003 â€” Hammer-Forged Inkling-2-Mini (Q4_G32 / Q2_G32) Forge Engine
 Single-file, zero-copy-paste, low-RAM (< 26 GB System RAM, < 10 GB VRAM) script
 verified end-to-end locally on SANDBOX (0 CU) with CPU + Disk offload.
 
@@ -198,6 +198,7 @@ def forge_all_layers(
     ckpt_dir: Path,
     device: torch.device,
     offload_dir: Path | None = None,
+    profile: str = "current",
 ) -> list[dict]:
     """Blockwise STE QAD on Inkling2LoopSparseMoeBlock (gate_up_proj + down_proj).
     Supports CPU-resident AND disk-offloaded layers with < 26 GB System RAM and < 10 GB VRAM.
@@ -208,8 +209,21 @@ def forge_all_layers(
 
     for lidx, layer in enumerate(layers):
         is_core = core_start <= lidx < core_end
-        bits = 4 if is_core else outer_bits
-        layer_ckpt = ckpt_dir / f"layer_{lidx:02d}_q{bits}.pt"
+        if profile == "minfit":
+            # gate_up is 2304-wide (divisible by 256, so q3_K works); ffn_down_exps is
+            # 1152-wide and only accepts 32-block types, so 2-bit is the only step down.
+            # Reasoning: reports/MEMORY_LEDGER_2026-11-29.md section 5.
+            gu_bits, dn_bits = (3, 2) if is_core else (outer_bits, outer_bits)
+        elif profile == "trim":
+            # same, but the looped core keeps 4-bit on down: 2-bit there collapsed tool
+            # calling to 3/20 in the 2026-11-29 probe (reports/PROBE86_RESULTS_2026-11-29.md).
+            gu_bits, dn_bits = (3, 4) if is_core else (outer_bits, outer_bits)
+        else:
+            gu_bits = dn_bits = 4 if is_core else outer_bits
+        bits = max(gu_bits, dn_bits)
+        bits_label = f"Q{gu_bits}" if gu_bits == dn_bits else f"Q{gu_bits}/Q{dn_bits}"
+        ckpt_tag = f"q{gu_bits}" if gu_bits == dn_bits else f"q{gu_bits}dn{dn_bits}"
+        layer_ckpt = ckpt_dir / f"layer_{lidx:02d}_{ckpt_tag}.pt"
         mlp = layer.mlp
         xs = mlp_inputs.get(lidx, [])
         if not xs:
@@ -222,10 +236,10 @@ def forge_all_layers(
         mlp.eval()
 
         if layer_ckpt.exists():
-            print(f"[Layer {lidx:02d}/{len(layers)-1} | Q{bits}_G32] Resuming from checkpoint {layer_ckpt.name}", flush=True)
+            print(f"[Layer {lidx:02d}/{len(layers)-1} | {bits_label}_G32] Resuming from checkpoint {layer_ckpt.name}", flush=True)
             saved = torch.load(layer_ckpt, map_location=device, weights_only=True)
             mlp.experts.load_state_dict(saved, strict=False)
-            stats.append({"layer": lidx, "bits": bits, "resumed": True})
+            stats.append({"layer": lidx, "bits": gu_bits, "down_bits": dn_bits, "resumed": True})
         else:
             teacher_outs = []
             with torch.no_grad():
@@ -239,8 +253,8 @@ def forge_all_layers(
             experts.gate_up_proj.requires_grad_(True)
             experts.down_proj.requires_grad_(True)
 
-            parametrize.register_parametrization(experts, "gate_up_proj", FakeQuantG32(bits))
-            parametrize.register_parametrization(experts, "down_proj", FakeQuantG32(bits))
+            parametrize.register_parametrization(experts, "gate_up_proj", FakeQuantG32(gu_bits))
+            parametrize.register_parametrization(experts, "down_proj", FakeQuantG32(dn_bits))
 
             def eval_layer_loss() -> float:
                 tot = 0.0
@@ -263,7 +277,7 @@ def forge_all_layers(
             }
 
             trainable = [p for p in experts.parameters() if p.requires_grad]
-            layer_lr = lr * (0.35 if bits >= 4 else 1.0)
+            layer_lr = lr * (0.35 if min(gu_bits, dn_bits) >= 4 else 1.0)
             opt = torch.optim.AdamW(trainable, lr=layer_lr, eps=1e-4, weight_decay=0.0)
 
             t0 = time.time()
@@ -304,7 +318,7 @@ def forge_all_layers(
             vram_peak = (torch.cuda.max_memory_allocated() / (1024**3)) if device.type == "cuda" else 0.0
             tag = " [REVERTED]" if reverted else ""
             print(
-                f"[Layer {lidx:02d}/{len(layers)-1} | {'CORE' if is_core else 'OUTER'} Q{bits}_G32 | "
+                f"[Layer {lidx:02d}/{len(layers)-1} | {'CORE' if is_core else 'OUTER'} {bits_label}_G32 | "
                 f"n_act={len(xs)}] loss {loss_start:.5f} -> {loss_end:.5f}{tag} | {dt:.1f}s | peak VRAM {vram_peak:.2f} GiB",
                 flush=True,
             )
@@ -319,7 +333,8 @@ def forge_all_layers(
             stats.append(
                 {
                     "layer": lidx,
-                    "bits": bits,
+                    "bits": gu_bits,
+                    "down_bits": dn_bits,
                     "core": is_core,
                     "n_act": len(xs),
                     "loss_start": round(loss_start, 6),
@@ -342,7 +357,7 @@ def forge_all_layers(
     return stats
 
 
-def run_mock_test() -> None:
+def run_mock_test(profile: str = "current") -> None:
     """0-CU end-to-end verification on SANDBOX testing CPU + Disk offload, 3x loop, STE QAD,
     writeback to offload_folder, checkpoint resume, and sharded save_pretrained!
     """
@@ -429,6 +444,7 @@ def run_mock_test() -> None:
             ckpt_dir=tmp_dir / "ckpts",
             device=device,
             offload_dir=offload_dir,
+            profile=profile,
         )
         for s in stats:
             assert s["loss_end"] <= s["loss_start"], f"Layer {s['layer']} regressed: {s}"
@@ -460,38 +476,54 @@ def ensure_llama_quantize() -> tuple[Path, Path]:
     return convert_py, quant_bin
 
 
-def export_ggufs(merged_hf_dir: Path, run_dir: Path, mode_tag: str) -> dict:
+def export_ggufs(merged_hf_dir: Path, run_dir: Path, mode_tag: str, profile: str = "current") -> dict:
     convert_py, quant_bin = ensure_llama_quantize()
     bf16_gguf = Path("/content/work/Inkling-2-Mini-Forged-BF16.gguf")
     print("\nConverting forged BF16 checkpoint -> intermediate BF16 GGUF...", flush=True)
     subprocess.run([sys.executable, str(convert_py), str(merged_hf_dir), "--outfile", str(bf16_gguf), "--outtype", "bf16"], check=True)
 
-    exports = [
-        ("Inkling-2-Mini-Q4G32-Q3G32.gguf", "q4_0", "q3_k", "Q8_0"),
-        ("Inkling-2-Mini-Q4G32-Q2G32.gguf", "q4_0", "q2_0", "Q8_0"),
-        ("Inkling-2-Mini-Q3KS-Q2K-Safe12GB.gguf", "q3_k", "q2_k", "Q8_0"),
-    ]
+    if profile == "minfit":
+        emb_type = "Q4_K"
+        exports = [
+            ("Inkling-2-Mini-MinFit-Q3G32-Q2G32.gguf", "q3_k", "q2_0", "q2_0", "q4_K"),
+        ]
+    elif profile == "trim":
+        # core gate_up drops to q3_K (2304-wide, 256-block OK); core down stays q4_0
+        # because 1152-wide cannot take a 256-block type; outer + emb trim to Q4_K.
+        emb_type = "Q4_K"
+        exports = [
+            ("Inkling-2-Mini-Trim-Q3G32-Q4G32.gguf", "q3_k", "q4_0", "q2_0", "q4_K"),
+        ]
+    else:
+        emb_type = "Q6_K"
+        exports = [
+            ("Inkling-2-Mini-Q4G32-Q3G32.gguf", "q4_0", "q4_0", "q3_k", "Q8_0"),
+            ("Inkling-2-Mini-Q4G32-Q2G32.gguf", "q4_0", "q4_0", "q2_0", "Q8_0"),
+            ("Inkling-2-Mini-Q3KS-Q2K-Safe12GB.gguf", "q3_k", "q3_k", "q2_k", "Q8_0"),
+        ]
     manifest = {}
-    for fname, core_q, outer_q, base_q in exports:
+    for fname, core_gu, core_dn, outer_q, base_q in exports:
         tt_path = Path(f"/content/work/tt_{fname}.txt")
         lines = []
         for layer in range(24):
-            q = core_q if (6 <= layer <= 17) else outer_q
-            lines.append(f"blk.{layer}.ffn_gate_up_exps.weight={q}")
-            lines.append(f"blk.{layer}.ffn_down_exps.weight={q}")
+            is_core = 6 <= layer <= 17
+            gu = core_gu if is_core else outer_q
+            dn = core_dn if is_core else outer_q
+            lines.append(f"blk.{layer}.ffn_gate_up_exps.weight={gu}")
+            lines.append(f"blk.{layer}.ffn_down_exps.weight={dn}")
         tt_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
         local_out = Path(f"/content/work/{fname}")
         drive_out = run_dir / fname
-        print(f"\n=== Dry-run size check: {fname} (core={core_q}, outer={outer_q}) ===", flush=True)
+        print(f"\n=== Dry-run size check: {fname} (core {core_gu}/{core_dn}, outer={outer_q}, emb={emb_type}) ===", flush=True)
         subprocess.run(
-            [str(quant_bin), "--dry-run", "--token-embedding-type", "Q6_K", "--output-tensor-type", "Q6_K",
+            [str(quant_bin), "--dry-run", "--token-embedding-type", emb_type, "--output-tensor-type", emb_type,
              "--tensor-type-file", str(tt_path), str(bf16_gguf), str(local_out), base_q],
             check=True,
         )
         print(f"Quantizing -> {local_out} ...", flush=True)
         subprocess.run(
-            [str(quant_bin), "--token-embedding-type", "Q6_K", "--output-tensor-type", "Q6_K",
+            [str(quant_bin), "--token-embedding-type", emb_type, "--output-tensor-type", emb_type,
              "--tensor-type-file", str(tt_path), str(bf16_gguf), str(local_out), base_q],
             check=True,
         )
@@ -503,13 +535,13 @@ def export_ggufs(merged_hf_dir: Path, run_dir: Path, mode_tag: str) -> dict:
         sha = h.hexdigest()
         print(f"Copying {fname} ({sz_gib:.2f} GiB) -> {drive_out}", flush=True)
         shutil.copy2(local_out, drive_out)
-        manifest[fname] = {"size_gib": round(sz_gib, 3), "sha256": sha, "core": core_q, "outer": outer_q}
+        manifest[fname] = {"size_gib": round(sz_gib, 3), "sha256": sha, "core": core_q, "outer": outer_q, "emb": emb_type, "profile": profile}
 
     (run_dir / f"export_manifest_{mode_tag}.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 
 
-def run_colab_forge(canary: bool) -> None:
+def run_colab_forge(canary: bool, profile: str = "current") -> None:
     os.environ["HF_XET_HIGH_PERFORMANCE"] = "1"
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
     os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
@@ -587,6 +619,7 @@ def run_colab_forge(canary: bool) -> None:
         ckpt_dir=run_dir / f"blockwise_layers_{mode_tag}",
         device=torch.device("cuda:0"),
         offload_dir=offload_dir,
+        profile=profile,
     )
     (run_dir / f"forge_stats_{mode_tag}.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
 
@@ -598,7 +631,7 @@ def run_colab_forge(canary: bool) -> None:
     gc.collect()
     torch.cuda.empty_cache()
 
-    manifest = export_ggufs(merged_hf, run_dir, mode_tag)
+    manifest = export_ggufs(merged_hf, run_dir, mode_tag, profile)
     print("\n" + "=" * 72)
     print(f"ALL DONE ({mode_tag})! Exported GGUFs to {run_dir}:")
     print(json.dumps(manifest, indent=2))
@@ -612,12 +645,13 @@ def main() -> None:
     group.add_argument("--mock-test", action="store_true", help="Run 0-CU local end-to-end verification on SANDBOX")
     group.add_argument("--canary", action="store_true", help="Run ~10-15 min Canary forge on Colab GPU")
     group.add_argument("--full", action="store_true", help="Run full SPEC-003 forge on Colab GPU")
+    parser.add_argument("--profile", choices=["current", "minfit", "trim"], default="current", help="current = shipped quant map; minfit = 8.6 GiB all-VRAM map (core gate_up q3_K, all down q2_0); trim = 9.7 GiB map (core gate_up q3_K, core down q4_0, emb Q4_K)")
     args = parser.parse_args()
 
     if args.mock_test:
-        run_mock_test()
+        run_mock_test(profile=args.profile)
     else:
-        run_colab_forge(canary=args.canary)
+        run_colab_forge(canary=args.canary, profile=args.profile)
 
 
 if __name__ == "__main__":

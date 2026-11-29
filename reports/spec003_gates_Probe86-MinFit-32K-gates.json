@@ -1,0 +1,205 @@
+{
+  "spec": "SPEC-003",
+  "label": "Probe86-MinFit-32K-gates",
+  "seed": 6700,
+  "gates": {
+    "G1_vram_residency": {
+      "pass": false,
+      "peak_dedicated_gib": 11.642,
+      "peak_shared_gib": 4.743
+    },
+    "G2_tool_code_fidelity": {
+      "pass": false,
+      "passed": 3,
+      "total": 20,
+      "pct": 15.0
+    },
+    "G3_sustained_tps": {
+      "pass": false,
+      "mean_decode_tps": 21.41,
+      "target_tps": 35.0
+    }
+  },
+  "items": [
+    {
+      "id": "G2-01",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "no tool_call emitted",
+      "finish_reason": "length",
+      "tok_per_s": 21.3,
+      "wall_s": 99.35
+    },
+    {
+      "id": "G2-02",
+      "category": "tool_call",
+      "pass": true,
+      "reason": "tool_call=read_file valid JSON",
+      "finish_reason": "tool_calls",
+      "tok_per_s": 20.8,
+      "wall_s": 5.87
+    },
+    {
+      "id": "G2-03",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "no tool_call emitted",
+      "finish_reason": "stop",
+      "tok_per_s": 21.98,
+      "wall_s": 6.77
+    },
+    {
+      "id": "G2-04",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "no tool_call emitted",
+      "finish_reason": "length",
+      "tok_per_s": 21.28,
+      "wall_s": 96.61
+    },
+    {
+      "id": "G2-05",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "no tool_call emitted",
+      "finish_reason": "length",
+      "tok_per_s": 21.37,
+      "wall_s": 96.29
+    },
+    {
+      "id": "G2-06",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "no tool_call emitted",
+      "finish_reason": "stop",
+      "tok_per_s": 21.34,
+      "wall_s": 15.77
+    },
+    {
+      "id": "G2-07",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "printed tool JSON as plain text instead of structured tool_call",
+      "finish_reason": "stop",
+      "tok_per_s": 21.39,
+      "wall_s": 20.07
+    },
+    {
+      "id": "G2-08",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "no tool_call emitted",
+      "finish_reason": "length",
+      "tok_per_s": 21.34,
+      "wall_s": 96.3
+    },
+    {
+      "id": "G2-09",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "wrong tool (powershell != edit_file) or empty args",
+      "finish_reason": "tool_calls",
+      "tok_per_s": 20.79,
+      "wall_s": 6.61
+    },
+    {
+      "id": "G2-10",
+      "category": "tool_call",
+      "pass": true,
+      "reason": "tool_call=powershell valid JSON",
+      "finish_reason": "tool_calls",
+      "tok_per_s": 21.76,
+      "wall_s": 9.25
+    },
+    {
+      "id": "G2-11",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', '---', '+++', '@@']",
+      "finish_reason": "length",
+      "tok_per_s": 21.42,
+      "wall_s": 96.55
+    },
+    {
+      "id": "G2-12",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', '33']",
+      "finish_reason": "length",
+      "tok_per_s": 21.35,
+      "wall_s": 96.51
+    },
+    {
+      "id": "G2-13",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', '6700']",
+      "finish_reason": "length",
+      "tok_per_s": 21.49,
+      "wall_s": 95.87
+    },
+    {
+      "id": "G2-14",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', 'err != nil']",
+      "finish_reason": "length",
+      "tok_per_s": 21.47,
+      "wall_s": 95.81
+    },
+    {
+      "id": "G2-15",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', 'FILE_FLAG_NO_BUFFERING']",
+      "finish_reason": "length",
+      "tok_per_s": 21.35,
+      "wall_s": 96.34
+    },
+    {
+      "id": "G2-16",
+      "category": "json_schema",
+      "pass": false,
+      "reason": "no JSON object found",
+      "finish_reason": "length",
+      "tok_per_s": 21.52,
+      "wall_s": 95.81
+    },
+    {
+      "id": "G2-17",
+      "category": "json_schema",
+      "pass": true,
+      "reason": "valid JSON schema",
+      "finish_reason": "stop",
+      "tok_per_s": 21.83,
+      "wall_s": 14.9
+    },
+    {
+      "id": "G2-18",
+      "category": "debug",
+      "pass": false,
+      "reason": "missing markers: ['0x1002', '0x73DF']",
+      "finish_reason": "length",
+      "tok_per_s": 21.53,
+      "wall_s": 95.69
+    },
+    {
+      "id": "G2-19",
+      "category": "debug",
+      "pass": false,
+      "reason": "missing markers: ['4096']",
+      "finish_reason": "length",
+      "tok_per_s": 21.37,
+      "wall_s": 96.39
+    },
+    {
+      "id": "G2-20",
+      "category": "debug",
+      "pass": false,
+      "reason": "missing markers: ['Wave32', '32']",
+      "finish_reason": "length",
+      "tok_per_s": 21.42,
+      "wall_s": 96.06
+    }
+  ]
+}
