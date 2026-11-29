@@ -31,14 +31,27 @@ Upload these two tiny files (~2 MB total) into your `Gemini_Research_Bridge` fol
 2. Download the finished GGUFs from `Gemini_Research_Bridge/SPEC003_Inkling2_QAD/` to `C:\models\`.
 3. **Always** click **Runtime → Disconnect and delete runtime** when finished.
 
+#### Choosing a quant profile (`--profile`)
+
+| Profile | Core map | Result size | Status |
+| --- | --- | --- | --- |
+| `current` (default) | `gate_up`+`down` `q4_0` | 11.11 GiB | shipped, needs `-ot` at 32K |
+| `trim` | core `gate_up` `q3_K`, core `down` `q4_0`, emb `Q4_K` | **~9.57 GiB** | **recommended next run** — smallest map with a defensible quality floor |
+| `minfit` | core `gate_up` `q3_K`, all `down` `q2_0`, emb `Q4_K` | ~8.6 GiB | **rejected** — 0-CU probe scored `3/20` on G2, tool calling collapsed |
+
+Evidence: [`reports/PROBE86_RESULTS_2026-11-29.md`](../reports/PROBE86_RESULTS_2026-11-29.md).
+
+`trim` fits fully in VRAM at 32K, `ub 128`, no `-ot`, but **only on console/headless** — an
+active RDP desktop adds ~2 GiB and pushes it over the 12 GB line.
+
 ### 5. Run Gates G1–G3 on `SANDBOX`
 
-> **Current state (`observed`, 2026-11-29):** G2 tool-call fidelity passes (10/10 valid JSON
-> calls) but strict prompt tie is 80%, G3 sits at 18.51 tok/s against a 35 tok/s gate, and
-> **G1 has only ever been measured at `-c 8192`** — the 32K residency gate is unmeasured.
-> Full scoreboard: [`reports/SPEC003_STATUS_2026-11-29.md`](../reports/SPEC003_STATUS_2026-11-29.md).
+> **Current state (`observed`, 2026-11-29):** at 32K with `q4_0` KV the shipped file fits
+> (`11.366 GiB` dedicated, `+0.047 GiB` spill growth) while `q8_0` KV overflows
+> (`11.681 GiB`, `+1.462 GiB` growth). G2 is 70-80%, G3 is `19.00 tok/s` against a 35 gate.
+> Full scoreboard: [`reports/SPEC003_NIGHT_RUN_2026-11-29.md`](../reports/SPEC003_NIGHT_RUN_2026-11-29.md).
 ```powershell
-llama-server.exe -m C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 --cache-type-k q8_0 --cache-type-v q8_0 --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080
+llama-server.exe -m C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 --cache-type-k q4_0 --cache-type-v q4_0 --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080
 ```
 In a second PowerShell window:
 ```powershell
