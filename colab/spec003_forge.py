@@ -535,7 +535,7 @@ def export_ggufs(merged_hf_dir: Path, run_dir: Path, mode_tag: str, profile: str
         sha = h.hexdigest()
         print(f"Copying {fname} ({sz_gib:.2f} GiB) -> {drive_out}", flush=True)
         shutil.copy2(local_out, drive_out)
-        manifest[fname] = {"size_gib": round(sz_gib, 3), "sha256": sha, "core": core_q, "outer": outer_q, "emb": emb_type, "profile": profile}
+        manifest[fname] = {"size_gib": round(sz_gib, 3), "sha256": sha, "core": f"{core_gu}/{core_dn}", "outer": outer_q, "emb": emb_type, "profile": profile}
 
     (run_dir / f"export_manifest_{mode_tag}.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
