@@ -140,7 +140,7 @@ def sample_gpu_vram_gib() -> dict:
         return {"dedicated_gib": None, "shared_gib": None, "error": str(exc)}
 
 
-def post_chat(base_url: str, prompt: str, use_tools: bool) -> dict:
+def post_chat(base_url: str, prompt: str, use_tools: bool, max_tokens: int = 2048, timeout_s: int = 180) -> dict:
     body: dict = {
         "model": "local",
         "messages": [
@@ -149,7 +149,7 @@ def post_chat(base_url: str, prompt: str, use_tools: bool) -> dict:
         ],
         "temperature": 0.0,
         "seed": SEED,
-        "max_tokens": 2048,
+        "max_tokens": max_tokens,
     }
     if use_tools:
         body["tools"] = TOOLS_SPEC
@@ -162,7 +162,7 @@ def post_chat(base_url: str, prompt: str, use_tools: bool) -> dict:
         method="POST",
     )
     t0 = time.perf_counter()
-    with urllib.request.urlopen(req, timeout=180) as resp:
+    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     wall_s = time.perf_counter() - t0
     data["_wall_s"] = wall_s
@@ -222,6 +222,18 @@ def main() -> None:
         type=Path,
         default=Path(__file__).resolve().parent / "data" / "heldout_pi_smoke_20_seed6700.jsonl",
     )
+    parser.add_argument(
+        "--max-tokens",
+        type=int,
+        default=2048,
+        help="generation budget per prompt; 2048 = night-run parity",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=180,
+        help="per-request HTTP timeout in seconds; 180 = night-run parity",
+    )
     args = parser.parse_args()
 
     items = [json.loads(line) for line in args.prompts.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -245,7 +257,13 @@ def main() -> None:
             peak_ded = max(peak_ded, vram["dedicated_gib"])
             peak_shr = max(peak_shr, vram["shared_gib"])
 
-        resp = post_chat(args.base_url, item["prompt"], use_tools=(item["category"] == "tool_call"))
+        resp = post_chat(
+            args.base_url,
+            item["prompt"],
+            use_tools=(item["category"] == "tool_call"),
+            max_tokens=args.max_tokens,
+            timeout_s=args.timeout,
+        )
         ok, reason = grade_item(item, resp)
         timings = resp.get("timings", {})
         tps = timings.get("predicted_per_second")
@@ -281,6 +299,11 @@ def main() -> None:
     report = {
         "spec": "SPEC-003",
         "label": args.label,
+        "run_config": {
+            "max_tokens": args.max_tokens,
+            "request_timeout_s": args.timeout,
+            "base_url": args.base_url,
+        },
         "seed": SEED,
         "gates": {
             "G1_vram_residency": {
