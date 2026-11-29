@@ -1,0 +1,46 @@
+{
+  "spec": "SPEC-003",
+  "gate": "G1_vram_residency",
+  "label": "Q4G32-Q2G32-32K",
+  "generated_at": "2026-11-29T08:25:54Z",
+  "seed": 6700,
+  "question": "Does Q4G32/Q2G32 stay under 11.5 GiB dedicated with 0 shared spill at 32K q8_0 KV?",
+  "engine": {
+    "exe": "C:\\llama.cpp\\llama-server.exe",
+    "sha256": "4d328c9876f66f8ee3863766ac78f5794e073497c752d6cea0e3cbe54d541b3e",
+    "build": "1.0.0-dev build 12615 commit a818a46f3"
+  },
+  "model": {
+    "path": "C:\\models\\Inkling-2-Mini-Q4G32-Q2G32.gguf",
+    "bytes": 11925312288,
+    "sha256": "3666d88d70ff8465142b3efc38e05ee7e8135bfde08b79086ec372858677f0af"
+  },
+  "server": {
+    "command": "llama-server.exe -m C:\\models\\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 -np 1 -ub 512 --load-mode none -fa 1 --cache-type-k q8_0 --cache-type-v q8_0 -ot blk\\.([0-5]|1[8-9]|2[0-3])\\.ffn_.*_exps\\.=CPU --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080",
+    "reported_n_ctx": 32768,
+    "props_model_path": "C:\\models\\Inkling-2-Mini-Q4G32-Q2G32.gguf"
+  },
+  "run": {
+    "prompt_tokens": 30017,
+    "max_tokens": 32,
+    "wall_s": 381.14,
+    "prompt_per_second": 79.20860475946971,
+    "predicted_per_second": 16.231700720949313,
+    "prompt_n": 30032,
+    "predicted_n": 32
+  },
+  "vram": {
+    "idle_dedicated_gib": 11.611,
+    "idle_shared_gib": 3.726,
+    "peak_dedicated_gib": 11.681,
+    "peak_shared_gib": 5.193,
+    "samples": 158,
+    "csv": "C:\\Users\\6700XT\\.gemini\\antigravity\\scratch\\Inkling-6700XT\\reports\\spec003_G1_residency_Q4G32-Q2G32-32K.csv"
+  },
+  "gate_result": {
+    "pass": false,
+    "dedicated_limit_gib": 11.5,
+    "shared_limit_gib": 0.15,
+    "note": "thresholds match colab/run_spec003_gates.py"
+  }
+}
