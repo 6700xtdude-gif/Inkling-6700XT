@@ -1,0 +1,20 @@
+{"id": "G2-01", "category": "tool_call", "expect_tool": "powershell", "prompt": "Check the hostname and Windows version of this machine using the powershell tool."}
+{"id": "G2-02", "category": "tool_call", "expect_tool": "read_file", "prompt": "Read lines 1 to 40 of C:\\Users\\6700XT\\.gemini\\antigravity\\scratch\\endo\\SPEC\\README.md."}
+{"id": "G2-03", "category": "tool_call", "expect_tool": "powershell", "prompt": "Run git status in C:\\Users\\6700XT\\.gemini\\antigravity\\scratch\\Taylormade."}
+{"id": "G2-04", "category": "tool_call", "expect_tool": "powershell", "prompt": "Check free disk space on drives C: and D: in GB."}
+{"id": "G2-05", "category": "tool_call", "expect_tool": "powershell", "prompt": "Ping 10.10.10.2 twice to verify the direct Ethernet link to 3D2A-STUDIO."}
+{"id": "G2-06", "category": "tool_call", "expect_tool": "write_file", "prompt": "Create a file C:\\temp\\hello.json containing {\"status\": \"ok\", \"seed\": 6700}."}
+{"id": "G2-07", "category": "tool_call", "expect_tool": "powershell", "prompt": "List all .gguf files in C:\\models sorted by size descending."}
+{"id": "G2-08", "category": "tool_call", "expect_tool": "powershell", "prompt": "Check if port 8080 is currently listening on localhost."}
+{"id": "G2-09", "category": "tool_call", "expect_tool": "edit_file", "prompt": "In config.json, replace '\"ctx_size\": 8192' with '\"ctx_size\": 32768'."}
+{"id": "G2-10", "category": "tool_call", "expect_tool": "powershell", "prompt": "Compute the SHA-256 hash of C:\\models\\Inkling-2-Mini-Q4G32-Q2G32.gguf."}
+{"id": "G2-11", "category": "code_diff", "expect_markers": ["```diff", "---", "+++", "@@"], "prompt": "Produce a unified git diff fixing an off-by-one bug in a C++20 loop `for (size_t i = 0; i <= n; ++i) sum += a[i];`."}
+{"id": "G2-12", "category": "code_diff", "expect_markers": ["```diff", "33"], "prompt": "Produce a unified diff changing an HLSL SM 6.6 LDS array `groupshared float s_buf[32][32];` to a bank-conflict-free 33-float stride."}
+{"id": "G2-13", "category": "code_diff", "expect_markers": ["```diff", "6700"], "prompt": "Produce a unified diff adding a default `seed: int = 6700` parameter to `def sample_batch(items, k):` in Python."}
+{"id": "G2-14", "category": "code_diff", "expect_markers": ["```diff", "err != nil"], "prompt": "Produce a unified diff adding proper Go error checking for `f, _ := os.Open(path)`."}
+{"id": "G2-15", "category": "code_diff", "expect_markers": ["```diff", "FILE_FLAG_NO_BUFFERING"], "prompt": "Produce a unified diff adding `FILE_FLAG_NO_BUFFERING` to a Win32 `CreateFileW` call in C++."}
+{"id": "G2-16", "category": "json_schema", "expect_json_keys": ["model", "vram_gib", "kv_type", "pass"], "prompt": "Return ONLY valid JSON with keys `model` (string), `vram_gib` (number), `kv_type` (string), and `pass` (boolean) for Inkling-2-Mini at 10.4 GiB with q8_0 KV."}
+{"id": "G2-17", "category": "json_schema", "expect_json_keys": ["layers_core", "layers_outer", "seed"], "prompt": "Return ONLY valid JSON with `layers_core` ([6,17]), `layers_outer` ([[0,5],[18,23]]), and `seed` (6700)."}
+{"id": "G2-18", "category": "debug", "expect_markers": ["0x1002", "0x73DF"], "prompt": "Why does DXGI adapter #0 fail on an RX 6700 XT over Windows RDP, and how do you filter for the real GPU? Be concise."}
+{"id": "G2-19", "category": "debug", "expect_markers": ["4096"], "prompt": "Why does Win32 ReadFile with FILE_FLAG_NO_BUFFERING return ERROR_INVALID_PARAMETER (87) on a 5000-byte buffer?"}
+{"id": "G2-20", "category": "debug", "expect_markers": ["Wave32", "32"], "prompt": "In one short paragraph, explain why group_size=32 INT4 weights map cleanly to AMD RDNA 2 Wave32 shaders."}
