@@ -1,0 +1,136 @@
+{
+  "base": "C:\\models\\Inkling-2-Mini-Q4G32-Q2G32.gguf",
+  "base_bytes": 11925312288,
+  "constraint": "ffn_down_exps is 1152-wide; 1152 % 256 != 0 so no 256-block K-quant applies",
+  "driver_total_gib": 11.984,
+  "measured_overhead_gib": 1.034,
+  "safety_gib": 0.25,
+  "ladder": [
+    {
+      "name": "L0_shipped",
+      "map": {
+        "core_gate_up": "q4_0",
+        "core_down": "q4_0",
+        "outer": "q2_0",
+        "embedding": "Q4_K",
+        "output": "Q6_K"
+      },
+      "size_mib": 10946.49,
+      "bpw": 3.52,
+      "fallbacks": [],
+      "fallback_count": 0,
+      "file_gib": 10.69,
+      "projected_process_gib": 11.724,
+      "headroom_vs_driver_gib": 0.26,
+      "fits_with_safety": true
+    },
+    {
+      "name": "L1_user_spec",
+      "map": {
+        "core_gate_up": "q4_K",
+        "core_down": "q4_0",
+        "outer": "q2_0",
+        "embedding": "Q4_K",
+        "output": "Q4_K"
+      },
+      "size_mib": 10832.61,
+      "bpw": 3.49,
+      "fallbacks": [],
+      "fallback_count": 0,
+      "file_gib": 10.579,
+      "projected_process_gib": 11.613,
+      "headroom_vs_driver_gib": 0.372,
+      "fits_with_safety": true
+    },
+    {
+      "name": "L2_output_only",
+      "map": {
+        "core_gate_up": "q4_0",
+        "core_down": "q4_0",
+        "outer": "q2_0",
+        "embedding": "Q4_K",
+        "output": "Q4_K"
+      },
+      "size_mib": 10832.61,
+      "bpw": 3.49,
+      "fallbacks": [],
+      "fallback_count": 0,
+      "file_gib": 10.579,
+      "projected_process_gib": 11.613,
+      "headroom_vs_driver_gib": 0.372,
+      "fits_with_safety": true
+    },
+    {
+      "name": "L3_core_down_diet",
+      "map": {
+        "core_gate_up": "q4_K",
+        "core_down": "q2_0",
+        "outer": "q2_0",
+        "embedding": "Q4_K",
+        "output": "Q4_K"
+      },
+      "size_mib": 9739.11,
+      "bpw": 3.13,
+      "fallbacks": [],
+      "fallback_count": 0,
+      "file_gib": 9.511,
+      "projected_process_gib": 10.545,
+      "headroom_vs_driver_gib": 1.44,
+      "fits_with_safety": true
+    },
+    {
+      "name": "L4_core_minfit",
+      "map": {
+        "core_gate_up": "q3_K",
+        "core_down": "q2_0",
+        "outer": "q2_0",
+        "embedding": "Q4_K",
+        "output": "Q4_K"
+      },
+      "size_mib": 8706.36,
+      "bpw": 2.8,
+      "fallbacks": [],
+      "fallback_count": 0,
+      "file_gib": 8.502,
+      "projected_process_gib": 9.536,
+      "headroom_vs_driver_gib": 2.448,
+      "fits_with_safety": true
+    },
+    {
+      "name": "L5_outer_1bit",
+      "map": {
+        "core_gate_up": "q4_K",
+        "core_down": "q4_0",
+        "outer": "q1_0",
+        "embedding": "Q4_K",
+        "output": "Q4_K"
+      },
+      "size_mib": 9192.36,
+      "bpw": 2.96,
+      "fallbacks": [],
+      "fallback_count": 0,
+      "file_gib": 8.977,
+      "projected_process_gib": 10.011,
+      "headroom_vs_driver_gib": 1.973,
+      "fits_with_safety": true
+    },
+    {
+      "name": "L6_outer_1bit_lean",
+      "map": {
+        "core_gate_up": "q4_K",
+        "core_down": "q4_0",
+        "outer": "q1_0",
+        "embedding": "Q3_K",
+        "output": "Q3_K"
+      },
+      "size_mib": 9075.03,
+      "bpw": 2.92,
+      "fallbacks": [],
+      "fallback_count": 0,
+      "file_gib": 8.862,
+      "projected_process_gib": 9.896,
+      "headroom_vs_driver_gib": 2.088,
+      "fits_with_safety": true
+    }
+  ]
+}

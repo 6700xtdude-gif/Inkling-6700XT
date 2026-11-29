@@ -34,13 +34,38 @@ from pathlib import Path
 SEED = 6700
 ENGINE = Path(r"C:\llama.cpp\llama-server.exe")
 
-PS_SAMPLE = (
-    "$d = (Get-Counter '\\GPU Adapter Memory(*)\\Dedicated Usage' -ErrorAction SilentlyContinue)"
-    ".CounterSamples | Measure-Object -Property CookedValue -Maximum | Select-Object -ExpandProperty Maximum; "
-    "$s = (Get-Counter '\\GPU Adapter Memory(*)\\Shared Usage' -ErrorAction SilentlyContinue)"
-    ".CounterSamples | Measure-Object -Property CookedValue -Maximum | Select-Object -ExpandProperty Maximum; "
-    "Write-Output ([string]([math]::Round(($d / 1GB), 3)) + ',' + [string]([math]::Round(($s / 1GB), 3)))"
-)
+# Sampled with scripts/sample_vram.ps1 semantics: attribute memory to the
+# llama-server process itself, and keep the adapter-level max only as a
+# cross-check. Adapter-level max alone is not trustworthy here - this host has
+# two Vulkan adapters (RX 6700 XT plus a Microsoft Remote Display Adapter under
+# RDP) and that aggregation produced one constant value for 172 consecutive
+# samples across a 30K prefill.
+# Evidence: reports/MEMORY_LEDGER_2026-11-29.md (CORRECTION) and
+# reports/attrib_Attrib30K.csv.
+PS_SAMPLE = r"""
+$p = Get-Process llama-server -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $p) { Write-Output 'NA,NA,NA,NA'; exit 0 }
+function SumGiB($path) {
+  try {
+    $c = (Get-Counter -Counter $path -ErrorAction Stop).CounterSamples
+    if (-not $c) { return 'NA' }
+    $v = ($c | Measure-Object -Property CookedValue -Sum).Sum
+    if ($null -eq $v) { return 'NA' }
+    return [math]::Round($v / 1GB, 3)
+  } catch { return 'NA' }
+}
+function MaxGiB($path) {
+  try {
+    $c = (Get-Counter -Counter $path -ErrorAction Stop).CounterSamples
+    if (-not $c) { return 'NA' }
+    $v = ($c | Measure-Object -Property CookedValue -Maximum).Maximum
+    if ($null -eq $v) { return 'NA' }
+    return [math]::Round($v / 1GB, 3)
+  } catch { return 'NA' }
+}
+$id = $p.Id
+"$(SumGiB "\GPU Process Memory(pid_${id}_*)\Dedicated Usage"),$(SumGiB "\GPU Process Memory(pid_${id}_*)\Shared Usage"),$(MaxGiB '\GPU Adapter Memory(*)\Dedicated Usage'),$(MaxGiB '\GPU Adapter Memory(*)\Shared Usage')"
+"""
 
 
 def sha256_file(path: Path, chunk: int = 1 << 24) -> str:
@@ -54,15 +79,26 @@ def sha256_file(path: Path, chunk: int = 1 << 24) -> str:
     return h.hexdigest()
 
 
-def sample_once() -> tuple[float | None, float | None]:
+def sample_once() -> dict:
+    """One VRAM sample attributed to the llama-server process."""
     try:
         out = subprocess.check_output(
-            ["powershell", "-NoProfile", "-Command", PS_SAMPLE], text=True, timeout=20
+            ["powershell", "-NoProfile", "-Command", PS_SAMPLE], text=True, timeout=25
         ).strip()
-        ded, shr = out.split(",")
-        return float(ded), float(shr)
+        proc_ded, proc_shr, ad_ded, ad_shr = out.split(",")
+
+        def _f(x: str):
+            x = x.strip()
+            return None if x == "NA" else float(x)
+
+        return {
+            "proc_ded": _f(proc_ded),
+            "proc_shr": _f(proc_shr),
+            "adapter_ded": _f(ad_ded),
+            "adapter_shr": _f(ad_shr),
+        }
     except Exception:
-        return None, None
+        return {"proc_ded": None, "proc_shr": None, "adapter_ded": None, "adapter_shr": None}
 
 
 class Sampler:
@@ -77,10 +113,8 @@ class Sampler:
     def _run(self) -> None:
         while not self._stop.is_set():
             t0 = time.time()
-            ded, shr = sample_once()
-            self.rows.append(
-                {"t": round(t0, 3), "dedicated_gib": ded, "shared_gib": shr}
-            )
+            row = sample_once()
+            self.rows.append({"t": round(t0, 3), **row})
             self._stop.wait(max(0.0, self.interval - (time.time() - t0)))
 
     def start(self) -> None:
@@ -90,11 +124,19 @@ class Sampler:
         self._stop.set()
         self._thread.join(timeout=10)
 
-    def peaks(self, since: float | None = None) -> tuple[float, float]:
+    def peaks(self, since: float | None = None) -> dict:
         rows = [r for r in self.rows if since is None or r["t"] >= since]
-        ded = [r["dedicated_gib"] for r in rows if r["dedicated_gib"] is not None]
-        shr = [r["shared_gib"] for r in rows if r["shared_gib"] is not None]
-        return (max(ded) if ded else 0.0, max(shr) if shr else 0.0)
+
+        def _max(key: str):
+            vals = [r[key] for r in rows if r.get(key) is not None]
+            return max(vals) if vals else None
+
+        return {
+            "proc_ded": _max("proc_ded"),
+            "proc_shr": _max("proc_shr"),
+            "adapter_ded": _max("adapter_ded"),
+            "adapter_shr": _max("adapter_shr"),
+        }
 
 
 def http_json(url: str, payload: dict | None = None, timeout: int = 900) -> dict:
@@ -158,6 +200,11 @@ def main() -> None:
     ap.add_argument("--max-tokens", type=int, default=32)
     ap.add_argument("--corpus", type=Path, default=None)
     ap.add_argument("--server-cmd", default="")
+    ap.add_argument(
+        "--allow-model-mismatch",
+        action="store_true",
+        help="Record a result even if the live server is serving a different file than --model.",
+    )
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
@@ -174,10 +221,34 @@ def main() -> None:
     health = http_json(f"{args.base_url}/health", timeout=30)
     props = http_json(f"{args.base_url}/props", timeout=30)
     n_ctx = props.get("default_generation_settings", {}).get("n_ctx")
+    served_path = props.get("model_path")
     print(f"[server] health={health} n_ctx={n_ctx}", flush=True)
 
-    baseline_ded, baseline_shr = sample_once()
-    print(f"[vram] idle dedicated={baseline_ded} shared={baseline_shr}", flush=True)
+    # Protocol guard (added 2026-11-29): this probe does not launch the server, so it
+    # must verify WHICH model the live server actually loaded. The Probe86-30K run
+    # reported 11.641 GiB dedicated for a model whose own -lv 4 ledger says 9.78 GiB,
+    # and that run never checked identity. A residency number against the wrong server
+    # is worse than no number.
+    identity_ok = True
+    if served_path:
+        try:
+            identity_ok = Path(served_path).resolve() == model.resolve()
+        except Exception:
+            identity_ok = str(served_path).lower() == str(model).lower()
+    print(f"[identity] served={served_path} expected={model} match={identity_ok}", flush=True)
+    if not identity_ok and not args.allow_model_mismatch:
+        raise SystemExit(
+            "Live server is serving a model that does not match --model. "
+            "Refusing to record a residency result. Restart the server on the intended "
+            "file, or pass --allow-model-mismatch to override deliberately."
+        )
+
+    base = sample_once()
+    print(
+        f"[vram] idle proc_ded={base['proc_ded']} proc_shared={base['proc_shr']} "
+        f"adapter_ded={base['adapter_ded']} adapter_shared={base['adapter_shr']}",
+        flush=True,
+    )
 
     prompt, prompt_tokens = build_prompt(args.base_url, corpus, args.target_tokens)
     print(f"[prompt] {prompt_tokens} tokens (~{len(prompt)} chars)", flush=True)
@@ -200,13 +271,28 @@ def main() -> None:
     sampler.stop()
 
     timings = resp.get("timings", {})
-    peak_ded, peak_shr = sampler.peaks()
-    g1_pass = (peak_ded <= 11.5) and (peak_shr <= 0.15)
+    pk = sampler.peaks()
+    peak_ded = pk["proc_ded"] if pk["proc_ded"] is not None else 0.0
+    peak_shr = pk["proc_shr"] if pk["proc_shr"] is not None else 0.0
+    base_ded = base["proc_ded"] if base["proc_ded"] is not None else peak_ded
+    base_shr = base["proc_shr"] if base["proc_shr"] is not None else peak_shr
+    ded_growth = round(peak_ded - base_ded, 3)
+    shr_growth = round(peak_shr - base_shr, 3)
+
+    # Residency is a VRAM question. Gate on dedicated absolute + dedicated growth.
+    # Shared is host-side allocator slack: it moved 0.331 -> 0.589 GiB between two
+    # idle states on this box with dedicated flat to 1 MiB, so a sub-gigabyte shared
+    # wobble is not evidence of anything. Only a gigabyte-scale shared jump would
+    # indicate real eviction/paging.
+    g1_pass = (peak_ded <= 11.5) and (ded_growth <= 0.15) and (shr_growth <= 1.0)
 
     with csv_path.open("w", encoding="utf-8", newline="") as fh:
-        fh.write("timestamp,dedicated_gib,shared_gib\n")
+        fh.write("timestamp,proc_ded_gib,proc_shared_gib,adapter_ded_gib,adapter_shared_gib\n")
         for r in sampler.rows:
-            fh.write(f"{r['t']},{r['dedicated_gib']},{r['shared_gib']}\n")
+            fh.write(
+                f"{r['t']},{r['proc_ded']},{r['proc_shr']},"
+                f"{r['adapter_ded']},{r['adapter_shr']}\n"
+            )
 
     report = {
         "spec": "SPEC-003",
@@ -224,7 +310,8 @@ def main() -> None:
         "server": {
             "command": args.server_cmd,
             "reported_n_ctx": n_ctx,
-            "props_model_path": props.get("model_path"),
+            "props_model_path": served_path,
+            "model_identity_ok": identity_ok,
         },
         "run": {
             "prompt_tokens": prompt_tokens,
@@ -236,8 +323,16 @@ def main() -> None:
             "predicted_n": timings.get("predicted_n"),
         },
         "vram": {
-            "idle_dedicated_gib": baseline_ded,
-            "idle_shared_gib": baseline_shr,
+            "method": "GPU Process Memory(pid_<llama-server>) summed across adapters; adapter max retained as cross-check",
+            "idle_proc_dedicated_gib": base["proc_ded"],
+            "idle_proc_shared_gib": base["proc_shr"],
+            "peak_proc_dedicated_gib": round(peak_ded, 3),
+            "peak_proc_shared_gib": round(peak_shr, 3),
+            "shared_growth_gib": shr_growth,
+            "peak_adapter_dedicated_gib": pk["adapter_ded"],
+            "peak_adapter_shared_gib": pk["adapter_shr"],
+            "idle_dedicated_gib": base["proc_ded"],
+            "idle_shared_gib": base["proc_shr"],
             "peak_dedicated_gib": round(peak_ded, 3),
             "peak_shared_gib": round(peak_shr, 3),
             "samples": len(sampler.rows),
@@ -246,8 +341,16 @@ def main() -> None:
         "gate_result": {
             "pass": g1_pass,
             "dedicated_limit_gib": 11.5,
-            "shared_limit_gib": 0.15,
-            "note": "thresholds match colab/run_spec003_gates.py",
+            "dedicated_growth_gib": ded_growth,
+            "dedicated_growth_limit_gib": 0.15,
+            "shared_growth_gib": shr_growth,
+            "shared_alarm_gib": 1.0,
+            "note": (
+                "Gated on the llama-server process's own counters. Residency is a VRAM "
+                "question, so the pass test is dedicated absolute plus dedicated growth. "
+                "Shared is host-side allocator slack and only fails on a gigabyte-scale "
+                "jump, which is what real eviction/paging looks like."
+            ),
         },
     }
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")

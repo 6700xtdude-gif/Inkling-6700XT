@@ -1,0 +1,56 @@
+{
+  "spec": "SPEC-003",
+  "gate": "G1_vram_residency",
+  "label": "Smoke-InstrumentFix",
+  "generated_at": "2026-11-29T18:51:34Z",
+  "seed": 6700,
+  "question": "Does Q4G32/Q2G32 stay under 11.5 GiB dedicated with 0 shared spill at 32K q8_0 KV?",
+  "engine": {
+    "exe": "C:\\llama.cpp\\llama-server.exe",
+    "sha256": "4d328c9876f66f8ee3863766ac78f5794e073497c752d6cea0e3cbe54d541b3e",
+    "build": "1.0.0-dev build 12615 commit a818a46f3"
+  },
+  "model": {
+    "path": "C:\\models\\Inkling-2-Mini-Probe-8.6GiB.gguf",
+    "bytes": 9260666016,
+    "sha256": "96caebcdb4ca00154a49bfc5218e0135e284ca544b06c431935c2636d2c33ab5"
+  },
+  "server": {
+    "command": "",
+    "reported_n_ctx": 32768,
+    "props_model_path": "C:\\models\\Inkling-2-Mini-Probe-8.6GiB.gguf",
+    "model_identity_ok": true
+  },
+  "run": {
+    "prompt_tokens": 1488,
+    "max_tokens": 8,
+    "wall_s": 11.95,
+    "prompt_per_second": 129.6250766361536,
+    "predicted_per_second": 19.699054726788184,
+    "prompt_n": 1491,
+    "predicted_n": 8
+  },
+  "vram": {
+    "method": "GPU Process Memory(pid_<llama-server>) summed across adapters; adapter max retained as cross-check",
+    "idle_proc_dedicated_gib": 9.66,
+    "idle_proc_shared_gib": 0.331,
+    "peak_proc_dedicated_gib": 9.661,
+    "peak_proc_shared_gib": 0.589,
+    "shared_growth_gib": 0.258,
+    "peak_adapter_dedicated_gib": 9.701,
+    "peak_adapter_shared_gib": 0.599,
+    "idle_dedicated_gib": 9.66,
+    "idle_shared_gib": 0.331,
+    "peak_dedicated_gib": 9.661,
+    "peak_shared_gib": 0.589,
+    "samples": 4,
+    "csv": "reports\\smoke_g1_instrument.csv"
+  },
+  "gate_result": {
+    "pass": false,
+    "dedicated_limit_gib": 11.5,
+    "shared_growth_limit_gib": 0.15,
+    "shared_growth_gib": 0.258,
+    "note": "Gated on the llama-server process's own counters, and on shared GROWTH from idle rather than absolute shared: llama.cpp allocates its Vulkan_Host buffers (model + compute) before idle is sampled, so a fixed host-side footprint is by design, not spill."
+  }
+}

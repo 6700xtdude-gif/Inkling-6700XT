@@ -1,0 +1,123 @@
+﻿Inspecting GGUF header: C:\models\Inkling-2-Mini-Probe-8.6GiB.gguf (on-disk: 8.62 GiB)
+GGUF v3 | tensors=704 | kv_keys=55 | data_start=11,977,248 B
+
+=== Core Metadata ===
+  general.architecture: inkling2_loop
+  general.file_type: 15
+  general.name: Inkling2_Forged_Bf16
+  general.quantization_version: 2
+  general.sampling.temp: 1.0
+  general.size_label: 128x1.8B
+  general.type: model
+  inkling2_loop.activation.situ_beta: 4.0
+  inkling2_loop.activation.situ_linear_beta: 25.0
+  inkling2_loop.attention.key_length: 128
+  inkling2_loop.attention.key_length_swa: 128
+  inkling2_loop.attention.layer_norm_rms_epsilon: 9.999999974752427e-07
+  inkling2_loop.attention.log_scale_alpha: 0.10000000149011612
+  inkling2_loop.attention.log_scale_floor: 8192
+  inkling2_loop.attention.qk_clip: 22.627416610717773
+  inkling2_loop.attention.relative_clip: 8.0
+  inkling2_loop.attention.relative_extent: 1024
+  inkling2_loop.attention.relative_length: 16
+  inkling2_loop.attention.sliding_window: 1024
+  inkling2_loop.attention.value_length: 128
+  inkling2_loop.attention.value_length_swa: 128
+  inkling2_loop.attn_res.block_size: 6
+  inkling2_loop.block_count: 24
+  inkling2_loop.context_length: 1048576
+  inkling2_loop.embedding_length: 2304
+  inkling2_loop.expert_count: 128
+  inkling2_loop.expert_feed_forward_length: 1152
+  inkling2_loop.expert_gating_func: 2
+  inkling2_loop.expert_used_count: 8
+  inkling2_loop.expert_weights_scale: 8.0
+  inkling2_loop.final_logit_softcapping: 30.0
+  inkling2_loop.loop.count: 3
+  inkling2_loop.loop.end: 18
+  inkling2_loop.loop.gate_rank: 64
+  inkling2_loop.loop.start: 6
+  inkling2_loop.loop.varying: False
+  inkling2_loop.rope.dimension_count: 0
+  inkling2_loop.shortconv.l_cache: 4
+  inkling2_loop.vocab_size: 201024
+  inkling2_loop.vocab_size_unpadded: 200058
+
+=== Distinct Tensor Name Patterns ===
+  blk.<N>.attn_gate.weight               | cnt= 24 |     91.1 MiB | Q4_K         | dims=[2304, 3072]
+  blk.<N>.attn_k.weight                  | cnt= 24 |     30.4 MiB | Q4_K         | dims=[2304, 1024]
+  blk.<N>.attn_k_conv.weight             | cnt= 24 |      0.4 MiB | F32          | dims=[4, 1024]
+  blk.<N>.attn_k_conv_proj.weight        | cnt=  4 |      0.2 MiB | Q4_K         | dims=[2304, 32]
+  blk.<N>.attn_k_inp_norm.weight         | cnt=  4 |      0.0 MiB | F32          | dims=[2304]
+  blk.<N>.attn_norm.weight               | cnt= 20 |      0.2 MiB | F32          | dims=[2304]
+  blk.<N>.attn_output.weight             | cnt= 24 |     91.1 MiB | Q4_K         | dims=[3072, 2304]
+  blk.<N>.attn_post_conv.weight          | cnt= 24 |      0.8 MiB | F32          | dims=[4, 2304]
+  blk.<N>.attn_q.weight                  | cnt= 24 |     91.1 MiB | Q4_K         | dims=[2304, 3072]
+  blk.<N>.attn_q_clip.weight             | cnt= 24 |      0.3 MiB | F32          | dims=[128, 24]
+  blk.<N>.attn_q_inp_norm.weight         | cnt=  4 |      0.0 MiB | F32          | dims=[2304]
+  blk.<N>.attn_rel.weight                | cnt= 24 |     11.4 MiB | Q4_K         | dims=[2304, 384]
+  blk.<N>.attn_rel_bias.weight           | cnt= 24 |      1.5 MiB | F32          | dims=[16, 1024]
+  blk.<N>.attn_rel_clip.weight           | cnt= 24 |      0.0 MiB | F32          | dims=[16, 24]
+  blk.<N>.attn_res_query.weight          | cnt= 23 |      0.3 MiB | F32          | dims=[2304]
+  blk.<N>.attn_sink_proj.weight          | cnt= 24 |      0.7 MiB | Q4_K         | dims=[2304, 24]
+  blk.<N>.attn_v.weight                  | cnt= 24 |     37.3 MiB | Q4_K,Q6_K    | dims=[2304, 1024]
+  blk.<N>.attn_v_conv.weight             | cnt= 24 |      0.4 MiB | F32          | dims=[4, 1024]
+  blk.<N>.attn_v_conv_proj.weight        | cnt=  4 |      0.2 MiB | Q4_K         | dims=[2304, 32]
+  blk.<N>.attn_v_inp_norm.weight         | cnt=  4 |      0.0 MiB | F32          | dims=[2304]
+  blk.<N>.exp_probs_b.bias               | cnt= 24 |      0.0 MiB | F32          | dims=[128]
+  blk.<N>.ffn_down_exps.weight           | cnt= 24 |   2187.0 MiB | TYPE_42      | dims=[1152, 2304, 128]
+  blk.<N>.ffn_gate_inp.weight            | cnt= 24 |     27.0 MiB | F32          | dims=[2304, 128]
+  blk.<N>.ffn_gate_up_exps.weight        | cnt= 24 |   5528.2 MiB | Q3_K,TYPE_42 | dims=[2304, 2304, 128]
+  blk.<N>.ffn_norm.weight                | cnt= 24 |      0.2 MiB | F32          | dims=[2304]
+  blk.<N>.ffn_post_conv.weight           | cnt= 24 |      0.8 MiB | F32          | dims=[4, 2304]
+  blk.<N>.ffn_res_query.weight           | cnt= 24 |      0.2 MiB | F32          | dims=[2304]
+  blk.<N>.loop_ffn_ctrl_down.weight      | cnt= 12 |     13.5 MiB | F32          | dims=[4608, 64]
+  blk.<N>.loop_ffn_ctrl_forget.weight    | cnt= 12 |      6.8 MiB | F32          | dims=[64, 2304]
+  blk.<N>.loop_ffn_ctrl_gain.weight      | cnt= 12 |      6.8 MiB | F32          | dims=[64, 2304]
+  blk.<N>.loop_k_ctrl_down.weight        | cnt= 12 |     13.5 MiB | F32          | dims=[4608, 64]
+  blk.<N>.loop_k_ctrl_forget.weight      | cnt= 12 |      6.8 MiB | F32          | dims=[64, 2304]
+  blk.<N>.loop_k_ctrl_gain.weight        | cnt= 12 |      6.8 MiB | F32          | dims=[64, 2304]
+  blk.<N>.loop_msg_query.weight          | cnt= 12 |      0.4 MiB | F32          | dims=[2304, 4]
+  blk.<N>.loop_q_ctrl_down.weight        | cnt= 12 |     13.5 MiB | F32          | dims=[4608, 64]
+  blk.<N>.loop_q_ctrl_forget.weight      | cnt= 12 |      6.8 MiB | F32          | dims=[64, 2304]
+  blk.<N>.loop_q_ctrl_gain.weight        | cnt= 12 |      6.8 MiB | F32          | dims=[64, 2304]
+  blk.<N>.loop_v_ctrl_down.weight        | cnt= 12 |     13.5 MiB | F32          | dims=[4608, 64]
+  blk.<N>.loop_v_ctrl_forget.weight      | cnt= 12 |      6.8 MiB | F32          | dims=[64, 2304]
+  blk.<N>.loop_v_ctrl_gain.weight        | cnt= 12 |      6.8 MiB | F32          | dims=[64, 2304]
+  output.weight                          | cnt=  1 |    362.3 MiB | Q6_K         | dims=[2304, 201024]
+  output_norm.weight                     | cnt=  1 |      0.0 MiB | F32          | dims=[2304]
+  output_res_query.weight                | cnt=  1 |      0.0 MiB | F32          | dims=[2304]
+  token_embd.weight                      | cnt=  1 |    248.5 MiB | Q4_K         | dims=[2304, 201024]
+  token_embd_norm.weight                 | cnt=  1 |      0.0 MiB | F32          | dims=[2304]
+
+=== Simulated -ot Split: `blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU` ===
+  Total tensor payload:   8.61 GiB (  9.25 GB)
+  Pinned in GPU VRAM:     5.41 GiB (  5.81 GB) across 680 tensors
+  Offloaded to DDR4:      3.20 GiB (  3.44 GB) across 24 tensors
+  Non-layer tensors:     610.8 MiB
+
+=== Per-Layer Breakdown (MiB) ===
+  blk.00 | total=  289.7 MiB (dense/attn=  16.3, exps= 273.4) | CPU_EXPS
+  blk.01 | total=  289.7 MiB (dense/attn=  16.3, exps= 273.4) | CPU_EXPS
+  blk.02 | total=  289.7 MiB (dense/attn=  16.3, exps= 273.4) | CPU_EXPS
+  blk.03 | total=  289.1 MiB (dense/attn=  15.8, exps= 273.4) | CPU_EXPS
+  blk.04 | total=  289.1 MiB (dense/attn=  15.8, exps= 273.4) | CPU_EXPS
+  blk.05 | total=  289.8 MiB (dense/attn=  16.5, exps= 273.4) | CPU_EXPS
+  blk.06 | total=  394.4 MiB (dense/attn=  24.8, exps= 369.6) | ALL_VRAM
+  blk.07 | total=  394.4 MiB (dense/attn=  24.8, exps= 369.6) | ALL_VRAM
+  blk.08 | total=  394.9 MiB (dense/attn=  25.4, exps= 369.6) | ALL_VRAM
+  blk.09 | total=  394.4 MiB (dense/attn=  24.8, exps= 369.6) | ALL_VRAM
+  blk.10 | total=  394.4 MiB (dense/attn=  24.8, exps= 369.6) | ALL_VRAM
+  blk.11 | total=  395.1 MiB (dense/attn=  25.5, exps= 369.6) | ALL_VRAM
+  blk.12 | total=  394.4 MiB (dense/attn=  24.8, exps= 369.6) | ALL_VRAM
+  blk.13 | total=  394.4 MiB (dense/attn=  24.8, exps= 369.6) | ALL_VRAM
+  blk.14 | total=  394.9 MiB (dense/attn=  25.4, exps= 369.6) | ALL_VRAM
+  blk.15 | total=  394.4 MiB (dense/attn=  24.8, exps= 369.6) | ALL_VRAM
+  blk.16 | total=  394.4 MiB (dense/attn=  24.8, exps= 369.6) | ALL_VRAM
+  blk.17 | total=  395.1 MiB (dense/attn=  25.5, exps= 369.6) | ALL_VRAM
+  blk.18 | total=  289.1 MiB (dense/attn=  15.8, exps= 273.4) | CPU_EXPS
+  blk.19 | total=  289.1 MiB (dense/attn=  15.8, exps= 273.4) | CPU_EXPS
+  blk.20 | total=  289.7 MiB (dense/attn=  16.3, exps= 273.4) | CPU_EXPS
+  blk.21 | total=  289.7 MiB (dense/attn=  16.3, exps= 273.4) | CPU_EXPS
+  blk.22 | total=  289.7 MiB (dense/attn=  16.3, exps= 273.4) | CPU_EXPS
+  blk.23 | total=  289.8 MiB (dense/attn=  16.5, exps= 273.4) | CPU_EXPS

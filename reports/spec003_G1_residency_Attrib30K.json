@@ -1,0 +1,46 @@
+{
+  "spec": "SPEC-003",
+  "gate": "G1_vram_residency",
+  "label": "Attrib30K",
+  "generated_at": "2026-11-29T18:49:57Z",
+  "seed": 6700,
+  "question": "Does Q4G32/Q2G32 stay under 11.5 GiB dedicated with 0 shared spill at 32K q8_0 KV?",
+  "engine": {
+    "exe": "C:\\llama.cpp\\llama-server.exe",
+    "sha256": "4d328c9876f66f8ee3863766ac78f5794e073497c752d6cea0e3cbe54d541b3e",
+    "build": "1.0.0-dev build 12615 commit a818a46f3"
+  },
+  "model": {
+    "path": "C:\\models\\Inkling-2-Mini-Probe-8.6GiB.gguf",
+    "bytes": 9260666016,
+    "sha256": "96caebcdb4ca00154a49bfc5218e0135e284ca544b06c431935c2636d2c33ab5"
+  },
+  "server": {
+    "command": "already-live server; see attrib_Attrib30K.csv",
+    "reported_n_ctx": 32768,
+    "props_model_path": "C:\\models\\Inkling-2-Mini-Probe-8.6GiB.gguf"
+  },
+  "run": {
+    "prompt_tokens": 30017,
+    "max_tokens": 32,
+    "wall_s": 448.37,
+    "prompt_per_second": 67.24407289745622,
+    "predicted_per_second": 18.42335320480172,
+    "prompt_n": 30032,
+    "predicted_n": 32
+  },
+  "vram": {
+    "idle_dedicated_gib": 9.638,
+    "idle_shared_gib": 0.294,
+    "peak_dedicated_gib": 9.702,
+    "peak_shared_gib": 0.341,
+    "samples": 187,
+    "csv": "C:\\Users\\6700XT\\.gemini\\antigravity\\scratch\\Inkling-6700XT\\reports\\spec003_G1_residency_Attrib30K.csv"
+  },
+  "gate_result": {
+    "pass": false,
+    "dedicated_limit_gib": 11.5,
+    "shared_limit_gib": 0.15,
+    "note": "thresholds match colab/run_spec003_gates.py"
+  }
+}
