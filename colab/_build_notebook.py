@@ -25,6 +25,7 @@ cells = [
         "outputs": [],
         "source": [
             "MODE = \"--canary\"  # Change to \"--full\" after the ~10-min canary passes\n",
+            "PROFILE = \"--profile trim\"  # trim = 9.57 GiB all-VRAM map; minfit was rejected 3/20 on quality\n",
             "\n",
             "import subprocess, sys\n",
             "from google.colab import drive\n",
@@ -36,7 +37,7 @@ cells = [
             "    \"https://github.com/huggingface/transformers/archive/refs/heads/main.zip\",\n",
             "], check=True)\n",
             "\n",
-            "!python -u /content/drive/MyDrive/Gemini_Research_Bridge/spec003_forge.py {MODE}\n",
+            "!python -u /content/drive/MyDrive/Gemini_Research_Bridge/spec003_forge.py {MODE} {PROFILE}\n",
         ],
     },
 ]
