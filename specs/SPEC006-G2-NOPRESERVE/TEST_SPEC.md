@@ -61,4 +61,22 @@ Single cell, single lever. Per-item G2 deltas vs the sealed baseline are the res
 
 ## Result log (append-only)
 
-_(entries appended below as cells complete; no hand-typed numbers)_
+### 2026-11-30 (23:06-23:22 local) — N1-nopreserve; runner colab/run_spec003_gates.py
+
+- Server: PID 13072, sealed `-Kv q4_0` flags + `--no-reasoning-preserve` (banner:
+  "chat template supports preserving reasoning, consider enabling it via
+  --reasoning-preserve" — flag confirmed live). ABSOLUTE logs on disk. Stopped after
+  the run; GPU released.
+- Preflight hashes re-verified before launch: engine `4D328C98...D541B3E`, model
+  `3666D88D...677F0AF` (match sealed record).
+- Result (23:06:30 -> 23:22:21, exit 0): G1 PASS (peak dedicated 11.271 GiB, growth
+  0.005 GiB); **G2 14/20 — failure set identical to the sealed baseline**
+  (04 no-tool-call, 06/09 wrong tool, 15/18/19 missing markers; loop items all finish
+  at `(length)` under the 2048-token budget); G3 17.5 t/s vs the 35 target.
+- Verdict per spec: **H0 supported** — zero loop fixes, zero regressions.
+  Reasoning-preserve is exonerated as the loop-failure cause.
+- Wrong-tool pair unchanged (powershell/powershell) — the server flag does not move it
+  either; G2-09's read_file move under SPEC005 C1/C2 was prompt-lever-specific.
+- G3 note: 17.5 t/s under the lever vs ~19 t/s in the sealed single run — single-run
+  delta, variance uncharacterized, recorded as context only.
+- Deviations: none.
