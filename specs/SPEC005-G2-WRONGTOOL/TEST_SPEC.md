@@ -90,3 +90,31 @@ inside a file, and read_file to inspect a file.`
   record instead: sealed launcher script with full flags, health OK at 10 s, process
   working set 4044 MB during the run. Lesson sealed: always launch servers with
   ABSOLUTE log paths.
+
+---
+
+## Version 2.0 — few-shot lever (frozen 2026-11-30 before GPU; authorized by 6700XT via question tool: "Try SPEC005 v2 few-shot")
+
+**New lever value:** the system prompt gains two worked examples demonstrating the
+preferred pattern (task type -> file tool), stacked on the v1 preference sentence.
+Everything else stays byte-identical (engine, model, flags, request params, grader,
+items, seed, temperature).
+
+**De-contamination rule:** the examples use different files (`D:\notes\todo.txt`,
+`settings.json`) and different content (a RAM shopping note, a port number) than the
+graded items (`C:\temp\hello.json`, `config.json`, `ctx_size`). They teach the
+pattern, not the answers. Any future example edits must preserve this separation.
+
+**C2 few-shot system prompt (verbatim, single line when sent):**
+`You are a concise, accurate Windows systems and coding assistant. When a task can be accomplished with the dedicated file tools, prefer them over the powershell tool: use write_file to create or overwrite a file, edit_file to replace text inside a file, and read_file to inspect a file. Examples of preferred tool use: Task: create a file D:\notes\todo.txt containing 'buy 2x8GB RAM'. Preferred call: write_file with path D:\notes\todo.txt and content 'buy 2x8GB RAM'. Task: in settings.json, replace '"port": 8080' with '"port": 9931'. Preferred call: edit_file with path settings.json, target '"port": 8080', and replacement '"port": 9931'.`
+
+**Cells:** C2-fewshot (G2-06 + G2-09) and C2F-full20 (all 20, ONLY if C2 flips both).
+
+**Verdict criteria:** C2 flips BOTH items to their expected tools with valid non-empty
+args -> H1(v2) supported, run C2F for the full-suite delta under the lever. Either
+item unchanged or landing on another wrong tool -> H0 stands and the pair is
+recorded as not few-shot-steerable at this build.
+
+**Launch ops (lesson applied):** v2 server launches use ABSOLUTE redirect log paths
+under the repo's `reports\` directory, and the log file's existence is verified after
+launch.

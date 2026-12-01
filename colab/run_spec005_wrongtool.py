@@ -6,6 +6,9 @@ Cells:
   C1-steer    : tool-preference system prompt, same two items
   C1F-full20  : tool-preference system prompt, all 20 held-out items (run ONLY if C1
                 flips both items, per the frozen spec)
+  C2-fewshot  : v2 lever - preference prompt + two worked examples (de-contaminated:
+                different files/content than the graded items), items G2-06 + G2-09
+  C2F-full20  : v2 lever prompt, all 20 held-out items (run ONLY if C2 flips both)
 
 Everything except the system prompt is byte-identical to the sealed SPEC-003 gate
 runner (colab/run_spec003_gates.py): tools list, request body, grader logic, seed,
@@ -33,6 +36,17 @@ STEER_SUFFIX = (
     "replace text inside a file, and read_file to inspect a file."
 )
 STEER_SYSTEM = BASELINE_SYSTEM + STEER_SUFFIX
+FEWSHOT_SYSTEM = (
+    BASELINE_SYSTEM
+    + STEER_SUFFIX
+    + " Examples of preferred tool use:"
+    + " Task: create a file D:\\notes\\todo.txt containing 'buy 2x8GB RAM'."
+    + " Preferred call: write_file with path D:\\notes\\todo.txt and content"
+    + " 'buy 2x8GB RAM'."
+    + " Task: in settings.json, replace '\"port\": 8080' with '\"port\": 9931'."
+    + " Preferred call: edit_file with path settings.json, target '\"port\": 8080',"
+    + " and replacement '\"port\": 9931'."
+)
 
 TOOLS_SPEC = [
     {
@@ -142,7 +156,7 @@ def grade_tool_item(item: dict, resp: dict) -> tuple:
 def main() -> None:
     parser = argparse.ArgumentParser(description="SPEC005 wrong-tool cells")
     parser.add_argument("--base-url", default="http://127.0.0.1:8080")
-    parser.add_argument("--cell", required=True, choices=["C0", "C1", "C1F"])
+    parser.add_argument("--cell", required=True, choices=["C0", "C1", "C1F", "C2", "C2F"])
     parser.add_argument(
         "--prompts",
         type=Path,
@@ -153,9 +167,13 @@ def main() -> None:
     args = parser.parse_args()
 
     items = [json.loads(line) for line in args.prompts.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if args.cell in ("C0", "C1"):
+    if args.cell in ("C0", "C1", "C2"):
         items = [i for i in items if i["id"] in ("G2-06", "G2-09")]
-    system = BASELINE_SYSTEM if args.cell == "C0" else STEER_SYSTEM
+    system = (
+        BASELINE_SYSTEM
+        if args.cell == "C0"
+        else (STEER_SYSTEM if args.cell in ("C1", "C1F") else FEWSHOT_SYSTEM)
+    )
 
     results = []
     for item in items:
@@ -196,7 +214,7 @@ def main() -> None:
     report = {
         "spec": "SPEC005-G2-WRONGTOOL",
         "cell": args.cell,
-        "label": {"C0": "C0-baseline", "C1": "C1-steer", "C1F": "C1F-full20"}[args.cell],
+        "label": {"C0": "C0-baseline", "C1": "C1-steer", "C1F": "C1F-full20", "C2": "C2-fewshot", "C2F": "C2F-full20"}[args.cell],
         "run_config": {
             "base_url": args.base_url,
             "max_tokens": args.max_tokens,
@@ -213,7 +231,7 @@ def main() -> None:
     }
 
     out_path = Path(__file__).resolve().parent.parent / "reports" / f"spec005_{{}}.json".format(
-        {"C0": "G2wrongtool_C0-baseline", "C1": "G2wrongtool_C1-steer", "C1F": "G2wrongtool_C1F-full20"}[args.cell]
+        {"C0": "G2wrongtool_C0-baseline", "C1": "G2wrongtool_C1-steer", "C1F": "G2wrongtool_C1F-full20", "C2": "G2wrongtool_C2-fewshot", "C2F": "G2wrongtool_C2F-full20"}[args.cell]
     )
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("\n=== SPEC005 SUMMARY ===")
