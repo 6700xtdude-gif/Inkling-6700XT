@@ -3,7 +3,7 @@
 Plain-English runbook for a first-time Google Colab run (`SEED = 6700`).
 
 ## Files in This Folder
-- **`SPEC003_Inkling2_Colab_QAD.ipynb`** — Turnkey Colab notebook (A100 80 GB + High-RAM).
+- **`SPEC003_Inkling2_Colab_QAD.ipynb`** — Turnkey Colab notebook. Runs on T4 / L4 / A100: the shipped `Q4G32-Q2G32` build was forged on a Colab **T4 15 GB in 3.5 min** (the forge script stays under 26 GB system RAM and ~7.5 GiB VRAM on a T4). A100 + High-RAM is only the comfort path for the full ~17 CU forge.
 - **`build_calibration_corpus.py`** — Generates deterministic `SEED = 6700` QAD training prompts + the 20-prompt held-out `pi` smoke test (`data/`).
 - **`run_spec003_gates.py`** — Runs SANDBOX Gates **G1** (VRAM residency `<= 11.5 GiB`, `0` shared spillover), **G2** (`>= 95%` 20-prompt `pi` tool/code fidelity), and **G3** (`>= 35 tok/s` Vulkan decode).
 
@@ -18,12 +18,12 @@ Upload these two tiny files (~2 MB total) into your `Gemini_Research_Bridge` fol
 
 ### 2. Open the Notebook in Google Colab
 1. Double-click `SPEC003_Inkling2_Colab_QAD.ipynb` in Google Drive → **Open with Google Colaboratory**.
-2. Top menu: **Runtime → Change runtime type** → select **A100 GPU** and toggle **High-RAM** ON → **Save**.
+2. Top menu: **Runtime → Change runtime type** → pick a GPU (**T4 or L4 run the canary fine — the shipped build was forged on a T4**; choose **A100 + High-RAM** only for the full ~17 CU forge) → **Save**.
 
 ### 3. Run the 10-Minute Canary First (~1.5 CU)
 1. In **Cell 1**, confirm `CANARY_MODE = True` (default).
 2. Click **Runtime → Run all** (approve the Google Drive mount popup).
-3. Watch it verify: A100 80 GB detected → 19.5 GB HF pull → vision tower stripped → 12+8 QAD steps with dropping KL loss → `--dry-run` exact GiB table → GGUF export to `Gemini_Research_Bridge/SPEC003_Inkling2_QAD/`.
+3. Watch it verify: GPU detected (T4 / L4 / A100 all accepted) → 19.5 GB HF pull → vision tower stripped → 12+8 QAD steps with dropping KL loss → `--dry-run` exact GiB table → GGUF export to `Gemini_Research_Bridge/SPEC003_Inkling2_QAD/`.
 4. When it prints `ALL DONE`, click **Runtime → Disconnect and delete runtime**.
 
 ### 4. Run the Full ~17 CU Forge
