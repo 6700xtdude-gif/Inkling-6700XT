@@ -62,6 +62,24 @@ prior at temperature 0.
 4. **Accept as baked-in** at this build: G2's realistic ceiling without test changes is
    18/20.
 
+## 6. Addendum — v2 few-shot lever (same night, authorized via question tool)
+
+One more lever value frozen as SPEC005 v2 (`6a70ee7`): the preference sentence plus two
+worked examples (de-contaminated — different files and content than the graded items,
+teaching the pattern, not the answers). Server relaunched with ABSOLUTE log paths (the
+sealed ops lesson — logs verified on disk this time, banner `n_ctx_slot = 32768`).
+
+| Cell | G2-06 | G2-09 | tok/s |
+| --- | --- | --- | --- |
+| C2-fewshot | FAIL — `powershell`; directory-check again, never writes in turn one | FAIL — `read_file {"path":"config.json"}`, same as C1 | 17.22 / 17.29 |
+
+**H0 stands (`observed`).** Cross-cell picture: G2-06 has picked `powershell` with a
+directory-check command in all three cells; G2-09 moved once (powershell → read_file)
+and stayed there. First-call tool choice is effectively **invariant to the system
+prompt** at temperature 0 on this build. The pair is not fixable serving-side by
+prompt levers; the remaining paths are test-design (grade a short agent loop, where
+read-then-edit is legitimate) or accepting the pair as baked-in — Architect's call.
+
 ## Raw artifacts
 
 - `reports/spec005_G2wrongtool_C0-baseline.json` — C0 transcripts + timing
@@ -72,6 +90,8 @@ prior at temperature 0.
   work). Server provenance instead: sealed launcher script + health OK at 10 s + live
   process stats during the run (PID 4400, WS 4044 MB). Future launches must use
   absolute log paths.
+- `reports/spec005_G2wrongtool_C2-fewshot.json` — C2 transcripts + timing
+- `reports/serve_spec005v2_20261130_230208.out.log` / `.err.log` — v2 server banner (absolute-path lesson applied, existence verified)
 - Grader + tools byte-identical to `colab/run_spec003_gates.py`
 
 ~470 words | ~2 min read

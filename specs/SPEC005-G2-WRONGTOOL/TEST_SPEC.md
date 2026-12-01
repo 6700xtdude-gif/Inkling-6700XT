@@ -118,3 +118,21 @@ recorded as not few-shot-steerable at this build.
 **Launch ops (lesson applied):** v2 server launches use ABSOLUTE redirect log paths
 under the repo's `reports\` directory, and the log file's existence is verified after
 launch.
+
+### 2026-11-30 (23:02-23:10 local) — C2-fewshot (v2 lever); runner colab/run_spec005_wrongtool.py
+
+- Server: PID 9520, sealed `-Kv q4_0` launcher flags, ABSOLUTE log paths
+  (`reports/serve_spec005v2_20261130_230208.*.log`, existence verified on disk, banner
+  shows `n_ctx_slot = 32768`). Stopped after the cell; GPU released.
+- Preflight hashes re-verified before launch: engine `4D328C98...D541B3E`, model
+  `3666D88D...677F0AF` (match sealed record).
+- C2-fewshot: G2-06 FAIL (`powershell != write_file`; args = `C:\temp` directory-check
+  again — same behavior as C0/C1, never writes the file in turn one). G2-09 FAIL
+  (`read_file != edit_file`; args = `{"path":"config.json"}` — same as C1).
+  tok/s 17.22 / 17.29. Raw: `reports/spec005_G2wrongtool_C2-fewshot.json`
+- Verdict per v2 criteria: **H0 stands.** The pair is NOT few-shot-steerable at this
+  build; C2F-full20 NOT triggered.
+- Cross-cell picture: G2-06 -> powershell in all three cells (C0/C1/C2); G2-09 ->
+  powershell (C0), read_file (C1), read_file (C2). First-call tool choice is
+  effectively INVARIANT to the system prompt at temp 0.
+- Deviations: none.
