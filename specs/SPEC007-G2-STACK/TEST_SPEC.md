@@ -78,4 +78,24 @@ Single cell, one recipe lever. Per-item G2 deltas vs both comparison runs are th
 
 ## Result log (append-only)
 
-_(entries appended below as cells complete; no hand-typed numbers)_
+### 2026-11-30 (23:26-23:36 local) — S1-stack; runner colab/run_spec003_gates.py
+
+- Server: PID 3056, sealed `-Kv q4_0` flags + the pi-serving stack
+  (`--reasoning-effort low --reasoning-budget 1024 --no-reasoning-preserve`; healthy
+  launch proves flag acceptance). ABSOLUTE logs on disk. Stopped after the run; GPU
+  released.
+- Preflight hashes re-verified before launch: engine `4D328C98...D541B3E`, model
+  `3666D88D...677F0AF` (match sealed record).
+- Result (23:26:30 -> 23:35:54, exit 0): G1 PASS (peak dedicated 11.271 GiB, growth
+  0.005 GiB); **G2 15/20 (75%) — first movement all night**; G3 17.78 t/s vs 35 target.
+- Flips: G2-04 FAIL->PASS (`tool_call=powershell`, finish (tool_calls));
+  G2-19 FAIL->PASS (all markers, finish (stop)) — finish reasons moved exactly as the
+  mechanism predicted.
+- Unmoved loops: G2-15 still FAIL (length), now missing BOTH ```` ```diff ```` and
+  `FILE_FLAG_NO_BUFFERING`; G2-18 still FAIL (length), unchanged.
+- Regression: G2-16 PASS->FAIL — schema JSON malformed (parse error at char 1).
+- Wrong-tool pair unchanged (powershell/powershell).
+- Verdict per spec: **mixed — neither clean H1 (one regression) nor clean H0 (two
+  flips)**. Net +1. Mechanism confirmed: capping thinking forces answers to land
+  within budget.
+- Deviations: none.
