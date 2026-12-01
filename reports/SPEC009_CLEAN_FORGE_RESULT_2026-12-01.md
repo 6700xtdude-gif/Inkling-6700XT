@@ -15,6 +15,7 @@ Drive folder `SPEC009_Inkling2_QAD` → gdrive CLI pull (two hiccups, both recov
 | --- | --- | --- | --- | --- | --- | --- |
 | C0 anchor | shipped, `-ot`, ub 512 | **14/20** | 04, 06, 09, 15, 18, 19 | 11.271 GiB | 17.12 t/s | ~16.5m |
 | C1 cleanres | CleanS2, no `-ot`, ub 128 | **13/20** | 01, 06, 08, 09, 15, 18, 19 | **11.482 GiB** | **19.36 t/s** | ~18m |
+| CS1 clean | CleanS1, `-ot`, ub 512 (post-brief addendum) | **12/20** | 04, 05, 06, 09, 15, 18, 19, 20 | 11.159 GiB | 17.2 t/s | ~20.4m |
 
 C2 not triggered (G1 peak 11.482 ≤ 11.5 GiB line, per the frozen rule). All cells: seed 6700, temp 0, held-out 20, runner exit 0, dedicated growth ≤ 0.005 GiB, zero spill, **zero GPU/driver events** (sweeps between and after both cells).
 
@@ -34,9 +35,21 @@ C2 not triggered (G1 peak 11.482 ≤ 11.5 GiB line, per the frozen rule). All ce
 - **The canary sub-question: H1 signal.** The clean forge proves stacked requantization — not the Q4_K target — was G2-16's killer. The "why" is answered even though the "whether" is denied.
 - **The honest one-liner:** full residency always costs exactly one point, and *which* point it costs depends on how the map was made. The clean map buys back the canary (and heals 04) but drops two tool-emission items. The shipped build's exile remains the confirmed optimum.
 
+## 5. Addendum — the CleanS1 bonus cell (ordered by 6700XT post-brief, 2026-12-01)
+
+After the C0/C1 verdict brief, 6700XT ruled via buttons: **"Run CleanS1 first"** (public push held). The bonus control — same output-head lever as SPEC008 S1, but forged clean from original precision — served at S1-mirror config (`-ot`, ub 512). Clean pull, hash match `64C7E8CA...F58A0E6`, zero driver events.
+
+- **CS1 = 12/20 @ 17.2 t/s, G1 11.159 GiB** (stacked S1: 11/20 @ 17.19, same 11.159 GiB).
+- **All three stacked casualties resurrected: 07, 08, 16.** The canary lives in its second clean build — the stacking-artifact finding is now confirmed twice, independently.
+- **Two new casualties: 05** (no tool_call within budget) **and 20** (length, missing markers).
+- **G2-04 still fails here** — its C1 pass was a full-map/full-residency effect, not a general clean-map effect.
+- **vs anchor: 12 vs 14.** The clean output-head cut still costs −2 — the "near-zero-risk" lore stays falsified even done cleanly — but the stacked S1's −3 overstated the cut's own cost by one point (two of its four extra deaths were stacking artifacts).
+
+The CS1 cell strengthens the C0/C1 read: clean single-step quantization consistently resurrects stacking casualties, but in no configuration measured tonight — C1 fully resident (13/20) or CS1 in exile (12/20) — does it reach anchor parity. The shipped build's 14/20 remains untouched, and the ruling returns to 6700XT.
+
 ## Raw artifacts
 
-- `reports/spec003_gates_SPEC009-{C0-anchor,C1-cleanres}.json` — full per-item batteries
+- `reports/spec003_gates_SPEC009-{C0-anchor,C1-cleanres,CS1-outq4k}.json` — full per-item batteries
 - `specs/SPEC009-CLEAN-FORGE/TEST_SPEC.md` — frozen spec + append-only result/deviation logs (tonight's entries included)
 - `reports/serve_spec008_{PRETEST,C0,C1}_20261201_*.err.log` — boot logs (untracked per repo `*.log` convention)
 - Colab-side: forge notebook output quoted in session record; GGUFs on Drive folder `SPEC009_Inkling2_QAD` with manifest hashes
