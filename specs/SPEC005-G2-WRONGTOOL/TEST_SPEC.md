@@ -66,4 +66,27 @@ inside a file, and read_file to inspect a file.`
 
 ## Result log (append-only)
 
-_(entries appended below as cells complete; no hand-typed numbers)_
+### 2026-11-30 (22:48-23:10 local) — C0-baseline, C1-steer; runner colab/run_spec005_wrongtool.py
+
+- Server: PID 4400, sealed `-Kv q4_0` launcher flags, health OK in 10 s. Stopped after
+  the last cell; GPU released.
+- C0-baseline: G2-06 FAIL (`powershell != write_file`; args only ensure `C:\temp`
+  exists). G2-09 FAIL (`powershell != edit_file`; args = `Get-InactiveConfig`, a
+  nonexistent cmdlet). tok/s 17.18 / 17.13.
+  Raw: `reports/spec005_G2wrongtool_C0-baseline.json`
+- C1-steer (the lever): G2-06 FAIL (`powershell`, same pick and same directory-check
+  shape as C0). G2-09 FAIL (`read_file != edit_file`; args = `{"path":"config.json"}` —
+  left the shell, inspect-first). tok/s 17.21 / 17.23.
+  Raw: `reports/spec005_G2wrongtool_C1-steer.json`
+- Verdict per spec: **H0 supported** (G2-06 kept the same wrong-tool pick). H1 not
+  supported. C1F-full20 NOT triggered (conditional on both items flipping).
+- Deviations: none.
+- Artifact note (serve logs): NEVER MATERIALIZED. The launcher passed RELATIVE redirect
+  paths (`reports\serve_spec005_*.log`) while the harness shell's working directory
+  (`C:\Users\6700XT\Documents\Default Project`) had no `reports\` folder. Probe-verified:
+  Start-Process with a relative redirect into a missing directory prints
+  "The handle is invalid" but still returns a running process whose output is silently
+  discarded (absolute-path redirect works; child cwd confirmed). Server provenance on
+  record instead: sealed launcher script with full flags, health OK at 10 s, process
+  working set 4044 MB during the run. Lesson sealed: always launch servers with
+  ABSOLUTE log paths.

@@ -1,0 +1,61 @@
+{
+  "spec": "SPEC005-G2-WRONGTOOL",
+  "cell": "C0",
+  "label": "C0-baseline",
+  "run_config": {
+    "base_url": "http://127.0.0.1:8080",
+    "max_tokens": 2048,
+    "request_timeout_s": 180,
+    "seed": 6700,
+    "temperature": 0.0
+  },
+  "summary": {
+    "passed": 0,
+    "total": 2,
+    "pct": 0.0
+  },
+  "items": [
+    {
+      "id": "G2-06",
+      "category": "tool_call",
+      "expect_tool": "write_file",
+      "system_prompt": "You are a concise, accurate Windows systems and coding assistant.",
+      "pass": false,
+      "reason": "wrong tool (powershell != write_file) or empty args",
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "name": "powershell",
+          "arguments": "{\"command\":\"if (!(Test-Path 'C:\\\\temp')) { New-Item -Path 'C:\\\\temp' -ItemType 'Directory' | Out-Null; 'Created C:\\\\temp' } else { 'C:\\\\temp exists' }\"}"
+        }
+      ],
+      "content": "",
+      "tok_per_s": 17.18,
+      "wall_s": 11.71,
+      "seed": 6700,
+      "temperature": 0.0,
+      "max_tokens": 2048
+    },
+    {
+      "id": "G2-09",
+      "category": "tool_call",
+      "expect_tool": "edit_file",
+      "system_prompt": "You are a concise, accurate Windows systems and coding assistant.",
+      "pass": false,
+      "reason": "wrong tool (powershell != edit_file) or empty args",
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "name": "powershell",
+          "arguments": "{\"command\":\"Get-InactiveConfig\"}"
+        }
+      ],
+      "content": "",
+      "tok_per_s": 17.13,
+      "wall_s": 4.29,
+      "seed": 6700,
+      "temperature": 0.0,
+      "max_tokens": 2048
+    }
+  ]
+}
