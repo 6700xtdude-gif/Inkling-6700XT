@@ -210,3 +210,95 @@ measured blood instead of forum folklore.
 ## Result log (append-only)
 
 *(empty - the runner fills this, one `###` block per cell, STATUS first)*
+
+### C0-anchor
+STATUS: COMPLETE (probe exit 0; server stopped via Stop-Process; port 8080 verified closed; llama procs 0)
+- Server command: C:\llama.cpp\llama-server.exe -m C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 -np 1 -ub 128 --load-mode none -fa 1 --cache-type-k q4_0 --cache-type-v q4_0 -ot "blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU" --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080
+- Peak dedicated: 8.867 GiB (idle 8.807 GiB; fill growth 0.060 GiB). Prediction was ~9.4 GiB total process peak (inferred); delta -0.533 GiB vs prediction.
+- Peak shared: 3.652 GiB (idle 3.605 GiB). Shared growth during fill: 0.047 GiB -> G1 (<= 0.15) PASS.
+- Fill prefill: 66.32 tok/s (30,017 prompt tokens, wall 454.89 s). Decode: 15.50 tok/s (band 14-20: within).
+- Load: 4.6 s from launch to /health ok (warm page cache).
+- Buffer ledger (-lv 4, scripts/load_breakdown.ps1 -Ub 128; load-only, no prompts): Vulkan0 model 7718.61 MiB; Vulkan_Host model 3642.83 MiB; Vulkan0 KV 344.25 MiB (288.00 + 56.25); Vulkan0 compute 894.59 MiB (prediction 857); Vulkan_Host compute 39.56 MiB; fitter: projected 8964 MiB vs 11474 MiB free, default 1024 MiB reserve kept (no change).
+- Exit codes: probe 0; llama-server N/A (killed, not exited); ledger run N/A (killed after /health).
+- Artifacts: reports/spec003_G1_residency_SPEC004-C0-anchor.json, reports/spec003_G1_residency_SPEC004-C0-anchor.csv, reports/serve_spec004_C0-anchor_194108.out.log, reports/serve_spec004_C0-anchor_194108.err.log, reports/ledger_spec004_C0-anchor_194048.out.log, reports/ledger_spec004_C0-anchor_194048.err.log
+- Notes: probe's own gate_result.pass=true uses probe thresholds (shared alarm 1.0 GiB), not the spec G1 gate; spec gate applied here. Probe JSON 'spec'/'question' fields carry SPEC-003 template text (label only; numbers unaffected).
+- Deviation: spec Preflight step 3 says close Copilot/Dropbox/Edge first. NOT done: user-owned windows over an active RDP session, not authorized for closing. Census recorded as-is (adapter 249.6 MiB dedicated idle).
+### C1-fit-target
+STATUS: COMPLETE (flag present in --help; probe exit 0; server stopped via Stop-Process; port 8080 verified closed; llama procs 0)
+- Server command: C:\llama.cpp\llama-server.exe -m C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 -np 1 -ub 128 --fit-target 256 --load-mode none -fa 1 --cache-type-k q4_0 --cache-type-v q4_0 -ot "blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU" --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080
+- Peak dedicated: 8.867 GiB (idle 8.807 GiB; fill growth 0.060 GiB). Delta vs C0: 0.000 GiB (predicted -0.768 GiB).
+- Peak shared: 3.652 GiB (idle 3.605 GiB). Shared growth during fill: 0.047 GiB -> G1 (<= 0.15) PASS.
+- Fill prefill: 66.52 tok/s (delta vs C0 +0.20 tok/s). Decode: 15.27 tok/s (delta vs C0 -0.23 tok/s; within 14-20 band).
+- Load: 4.6 s from launch to /health ok.
+- Buffer ledger, load-only, -lv 4: Vulkan0 model 7718.61 MiB; Vulkan_Host model 3642.83 MiB; Vulkan0 KV 344.25 MiB; Vulkan0 compute 894.59 MiB (identical to C0); Vulkan_Host compute 39.56 MiB. Fitter line: "projected to use 8964 MiB of device memory vs. 11474 MiB of free device memory" / "will leave 2509 >= 256 MiB of free device memory, no changes needed". So the fitter had 2509 MiB free already and changed nothing.
+- C-cell gate (measured saving >= 50% of prediction): NOT MET - measured saving 0 MiB of 768 MiB predicted.
+- Exit codes: flag check (llama-server --help) exit 0 (run before C0); probe 0; llama-server N/A (killed); ledger run N/A (killed after /health).
+- Artifacts: reports/spec003_G1_residency_SPEC004-C1-fit-target.json, reports/spec003_G1_residency_SPEC004-C1-fit-target.csv, reports/serve_spec004_C1-fit-target_194941.out.log, reports/serve_spec004_C1-fit-target_194941.err.log, reports/ledger_spec004_C1-fit-target_195754.out.log, reports/ledger_spec004_C1-fit-target_195754.err.log
+- Ledger deviation: scripts/load_breakdown.ps1 has no --fit-target parameter, so the C1 ledger was a separate load-only run with the exact C1 flags plus -lv 4 (logging only, no prompts), launched directly with llama-server.exe. Not a substitute configuration.
+- Census pre-launch: adapter 249.6 MiB dedicated idle (Copilot/Dropbox/Edge not closed; see C0 deviation).
+### C2-ub96
+STATUS: COMPLETE (probe exit 0; server stopped via Stop-Process; port 8080 verified closed; llama procs 0)
+- Server command: C:\llama.cpp\llama-server.exe -m C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 -np 1 -ub 96 --load-mode none -fa 1 --cache-type-k q4_0 --cache-type-v q4_0 -ot "blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU" --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080
+- Peak dedicated: 8.667 GiB (idle 8.608 GiB; fill growth 0.059 GiB). Delta vs C0: -0.200 GiB (-204.8 MiB) against -220 MiB predicted -> 93% of prediction.
+- Peak shared: 3.642 GiB (idle 3.595 GiB). Shared growth during fill: 0.047 GiB -> G1 (<= 0.15) PASS.
+- Fill prefill: 60.96 tok/s (delta vs C0 -5.36 tok/s, -8.1%; within the 10% prefill-cost rule). Decode: 15.17 tok/s (delta vs C0 -0.33; within 14-20 band).
+- Load: 4.6 s from launch to /health ok.
+- Exit codes: probe 0; llama-server N/A (killed).
+- Artifacts: reports/spec003_G1_residency_SPEC004-C2-ub96.json, reports/spec003_G1_residency_SPEC004-C2-ub96.csv, reports/serve_spec004_C2-ub96_195816.out.log, reports/serve_spec004_C2-ub96_195816.err.log
+- Census pre-launch: adapter 249.6 MiB dedicated idle. Note: process idle dedicated was 8.608 GiB here vs 8.807 GiB in C0/C1.
+### C3-b1024
+STATUS: COMPLETE (probe exit 0; server stopped via Stop-Process; port 8080 verified closed; llama procs 0)
+- Server command: C:\llama.cpp\llama-server.exe -m C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 -np 1 -ub 128 -b 1024 --load-mode none -fa 1 --cache-type-k q4_0 --cache-type-v q4_0 -ot "blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU" --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080
+- Peak dedicated: 8.867 GiB (idle 8.807 GiB; fill growth 0.060 GiB). Delta vs C0: 0.000 GiB (prediction "unknown or zero"; measured zero).
+- Peak shared: 3.652 GiB (idle 3.605 GiB). Shared growth during fill: 0.047 GiB -> G1 (<= 0.15) PASS.
+- Fill prefill: 66.53 tok/s (delta vs C0 +0.21 tok/s). Decode: 15.26 tok/s (delta vs C0 -0.24; within 14-20 band).
+- Load: 4.6 s from launch to /health ok.
+- Exit codes: probe 0; llama-server N/A (killed).
+- Artifacts: reports/spec003_G1_residency_SPEC004-C3-b1024.json, reports/spec003_G1_residency_SPEC004-C3-b1024.csv, reports/serve_spec004_C3-b1024_200716.out.log, reports/serve_spec004_C3-b1024_200716.err.log
+- Census pre-launch: adapter 249.6 MiB dedicated idle.
+### C4-c24576
+STATUS: ABORTED (probe error: HTTP 400 - the 30,017-token fill exceeds -c 24576; server log: "request (30032 tokens) exceeds the available context size (24576 tokens)"). Probe exit 1. No fill metrics; no probe JSON/CSV written. Not retried, fill size not changed (spec fixes the probe fill).
+- Server command: C:\llama.cpp\llama-server.exe -m C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 24576 -np 1 -ub 128 --load-mode none -fa 1 --cache-type-k q4_0 --cache-type-v q4_0 -ot "blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU" --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080
+- Load: 4.6 s to /health ok; /props n_ctx = 24576.
+- Pre-fill idle (console output of probe, not in a JSON; probe aborted before the fill): proc dedicated 8.542 GiB (vs C0 idle 8.807, delta -0.265 GiB), proc shared 3.599 GiB, adapter dedicated 8.786 GiB. Pre-fill delta is not a fill measurement and is not interpreted here.
+- Peak dedicated / peak shared / shared growth / prefill / decode: NOT MEASURED (aborted).
+- Exit codes: probe 1; llama-server N/A (killed).
+- Artifacts: reports/serve_spec004_C4-c24576_201533.out.log, reports/serve_spec004_C4-c24576_201533.err.log (contains the 400 message line). No probe JSON/CSV.
+- Spec gap (flagged, not fixed): the frozen fill (30K tokens) does not fit a 24,576 context, so C4 cannot be measured under the fill protocol as written.
+### C5-stack
+STATUS: COMPLETE (probe exit 0; server stopped via Stop-Process; port 8080 verified closed; 9931 closed; llama procs 0). Stack contents = C2 only: C1 (saved 0 MiB) and C3 (saved 0 MiB) excluded; C4 not measured (aborted). Config is therefore identical to C2; this run is a repeat of that config.
+- Server command: C:\llama.cpp\llama-server.exe -m C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 -np 1 -ub 96 --load-mode none -fa 1 --cache-type-k q4_0 --cache-type-v q4_0 -ot "blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU" --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080
+- Peak dedicated: 8.667 GiB (idle 8.608 GiB; fill growth 0.059 GiB). Delta vs C0: -0.200 GiB (-204.8 MiB). Predicted sum of winners: -220 MiB (ub 96 only).
+- Peak shared: 3.642 GiB (idle 3.595 GiB). Shared growth during fill: 0.047 GiB -> G1 (<= 0.15) PASS.
+- Fill prefill: 60.96 tok/s (delta vs C0 -5.36, -8.1%). Decode: 15.30 tok/s (delta vs C0 -0.20; within 14-20 band).
+- Load: 4.6 s from launch to /health ok.
+- Exit codes: probe 0; llama-server N/A (killed).
+- Artifacts: reports/spec003_G1_residency_SPEC004-C5-stack.json, reports/spec003_G1_residency_SPEC004-C5-stack.csv, reports/serve_spec004_C5-stack_201617.out.log, reports/serve_spec004_C5-stack_201617.err.log
+- Census pre-launch: adapter 249.6 MiB dedicated idle.
+- Handoff state after C5: no llama process; 8080 and 9931 closed; adapter 249.6 MiB dedicated idle.
+- L5-release: NOT RUN (requires RDP-disconnect window coordinated with 6700XT).
+### L5-release
+STATUS: COMPLETE (residency probe exit 0) / ABORTED for the FROZEN G2 gate (HTTP 500 at G2-01; gate script exits on first server error, no per-item results). Supplement run recorded below, labeled NOT the frozen gate. Kill-line ruling: NOT MADE by the runner (frozen gate did not complete). Awaiting 6700XT.
+- Server command: C:\llama.cpp\llama-server.exe -m C:\models\Inkling-2-Mini-Jetsam-L5-outer1bit.gguf -ngl 99 -c 32768 -np 1 -ub 128 --load-mode none -fa 1 --cache-type-k q4_0 --cache-type-v q4_0 --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080 (NO -ot)
+- Model SHA-256 re-verified at preflight: FA57B198CF42DCFCA6F22BC8A32B554BCC45EBB28B60CA37C95C7E05EDD70F6F (matches frontmatter). Model size 9,650,865,696 B.
+- Preflight census: adapter 249.8 MiB dedicated; dwm 93.6 MiB; explorer 77.0 MiB (per-process). Ports 8080/9931 closed, no llama process.
+- RDP (qwinsta) history: 20:35 preflight rdp-tcp#0 6700XT = Active. Launch 20:36:14 (load 4.6 s): already Disc, so no polling was needed. Still Disc through the probe, the READY write (20:43:17), and the gate crash (20:44). A later check after the supplement run showed rdp-tcp#0 6700XT = Active again. Exact reconnect time not logged.
+- Peak dedicated: 10.019 GiB (idle 9.958 GiB). Gate: <= 11.5 PASS.
+- Peak shared: 0.337 GiB (absolute; expected with no -ot). Shared growth during fill: 0.047 GiB -> G1 (<= 0.15) PASS.
+- Fill prefill: 77.16 tok/s (30,017 tokens). Decode (fill, 32 tokens): 17.43 tok/s.
+- Frozen G2 gate (colab/run_spec003_gates.py --label SPEC004-L5-release): 0 items graded. Exit 1. First item G2-01 (tool_call) returned HTTP 500: server log "got exception: Unexpected empty grammar stack after accepting piece". Reproduced once with the same call (exit 0 from repro script). Server stayed alive.
+- SUPPLEMENT (NOT the frozen gate; same prompts and same grade_item; server errors recorded and counted FAIL): G2 0/20. Per item: G2-01=HTTP500; G2-02=HTTP500; G2-03=HTTP500; G2-04=HTTP500; G2-05=HTTP500; G2-06=HTTP500; G2-07=HTTP500; G2-08=HTTP500; G2-09=HTTP500; G2-10=HTTP500; G2-11=finish:length; G2-12=finish:length; G2-13=finish:length; G2-14=finish:length; G2-15=finish:length; G2-16=finish:length; G2-17=finish:length; G2-18=finish:length; G2-19=finish:length; G2-20=finish:length. Failing items: G2-01,G2-02,G2-03,G2-04,G2-05,G2-06,G2-07,G2-08,G2-09,G2-10,G2-11,G2-12,G2-13,G2-14,G2-15,G2-16,G2-17,G2-18,G2-19,G2-20.
+  - Decode mean across the 10 non-error items: 19.17 tok/s (G3 note only; not chased).
+  - Shipped-build failure set for comparison: G2-04, 06, 09, 15, 18, 19. L5 supplement fails all of those, plus every other item. Items 01-10 (tool_call) fail by HTTP 500; items 11-20 fail by finish=length (2048 cap) with missing markers.
+- Kill-line (frozen): G2 < 10/20 = rung DEAD; 10-11/20 = parked; >= 12/20 = live. If the supplement counted, 0/20 is in the DEAD band. Not applied as a ruling: the frozen gate did not complete.
+- Exit codes: residency probe 0; frozen gate 1; repro 0; supplement 0; llama-server N/A (stopped via Stop-Process).
+- Postflight: llama procs 0; 8080 closed; 9931 closed (verified after stop).
+- Artifacts: reports/serve_spec004_L5-release_203614.out.log, reports/serve_spec004_L5-release_203614.err.log; reports/spec003_G1_residency_SPEC004-L5-release.json and .csv; reports/spec004_L5-release_G2_SUPPLEMENT_204428.json; D:\Shared_3D2A\READY.md (two blocks plus the first READY block). Scratch scripts (not in repo): %LOCALAPPDATA%\Temp\opencode\spec004_l5_repro_G2-01.py, spec004_l5_g2_supplement.py.
+- Runner deviation: frozen gate run with --label SPEC004-L5-release (default label would have written reports/spec003_gates_Q4G32-Q2G32.json, the shipped build's output path). Label only; grader unchanged.
+### RULING - L5 kill line (6700XT, 2026-11-30, via OpenCode question tool)
+
+- STATUS: **L5 ruled DEAD.** Evidence accepted: G2 supplement 0/20 (all 10 tool items deterministic HTTP 500 "Unexpected empty grammar stack after accepting piece"; all 10 code items finish=length) with the frozen gate ABORTED at G2-01 before grading.
+- Grammar fault: **noted and PARKED** (same ruling). It cannot change the verdict: the code items loop out regardless of decoder health.
+- Consequence: the diet ladder is 0-for-3 on quality (L3 6/20, probe86 3/20, L5 0/20 + grammar crash). Shrinking the file is empirically closed. The plan of record (Q4G32/Q2G32 hybrid, loop-pinned -ot) stands. Other rungs remain parked per the 2026-11-29 ruling.
+- Dictated selections preserved: "Rule L5 DEAD (Recommended)" and "Note it and park (Recommended)".
+- Chain-of-custody note: the runner's two scratch scripts (originally %LOCALAPPDATA%\Temp\opencode\) are copied into reports/ so the supplement JSON is reproducible from the repo alone.

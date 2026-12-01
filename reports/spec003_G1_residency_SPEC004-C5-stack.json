@@ -1,0 +1,58 @@
+{
+  "spec": "SPEC-003",
+  "gate": "G1_vram_residency",
+  "label": "SPEC004-C5-stack",
+  "generated_at": "2026-12-01T02:25:00Z",
+  "seed": 6700,
+  "question": "Does Q4G32/Q2G32 stay under 11.5 GiB dedicated with 0 shared spill at 32K q8_0 KV?",
+  "engine": {
+    "exe": "C:\\llama.cpp\\llama-server.exe",
+    "sha256": "4d328c9876f66f8ee3863766ac78f5794e073497c752d6cea0e3cbe54d541b3e",
+    "build": "1.0.0-dev build 12615 commit a818a46f3"
+  },
+  "model": {
+    "path": "C:\\models\\Inkling-2-Mini-Q4G32-Q2G32.gguf",
+    "bytes": 11925312288,
+    "sha256": "3666d88d70ff8465142b3efc38e05ee7e8135bfde08b79086ec372858677f0af"
+  },
+  "server": {
+    "command": "C:\\llama.cpp\\llama-server.exe -m C:\\models\\Inkling-2-Mini-Q4G32-Q2G32.gguf -ngl 99 -c 32768 -np 1 -ub 96 --load-mode none -fa 1 --cache-type-k q4_0 --cache-type-v q4_0 -ot blk\\.([0-5]|1[8-9]|2[0-3])\\.ffn_.*_exps\\.=CPU --temp 0.0 --seed 6700 --jinja --host 127.0.0.1 --port 8080",
+    "reported_n_ctx": 32768,
+    "props_model_path": "C:\\models\\Inkling-2-Mini-Q4G32-Q2G32.gguf",
+    "model_identity_ok": true
+  },
+  "run": {
+    "prompt_tokens": 30017,
+    "max_tokens": 32,
+    "wall_s": 494.71,
+    "prompt_per_second": 60.961297754304695,
+    "predicted_per_second": 15.297212502461125,
+    "prompt_n": 30032,
+    "predicted_n": 32
+  },
+  "vram": {
+    "method": "GPU Process Memory(pid_<llama-server>) summed across adapters; adapter max retained as cross-check",
+    "idle_proc_dedicated_gib": 8.608,
+    "idle_proc_shared_gib": 3.595,
+    "peak_proc_dedicated_gib": 8.667,
+    "peak_proc_shared_gib": 3.642,
+    "shared_growth_gib": 0.047,
+    "peak_adapter_dedicated_gib": 8.911,
+    "peak_adapter_shared_gib": 3.694,
+    "idle_dedicated_gib": 8.608,
+    "idle_shared_gib": 3.595,
+    "peak_dedicated_gib": 8.667,
+    "peak_shared_gib": 3.642,
+    "samples": 112,
+    "csv": "C:\\Users\\6700XT\\.gemini\\antigravity\\scratch\\Inkling-6700XT\\reports\\spec003_G1_residency_SPEC004-C5-stack.csv"
+  },
+  "gate_result": {
+    "pass": true,
+    "dedicated_limit_gib": 11.5,
+    "dedicated_growth_gib": 0.059,
+    "dedicated_growth_limit_gib": 0.15,
+    "shared_growth_gib": 0.047,
+    "shared_alarm_gib": 1.0,
+    "note": "Gated on the llama-server process's own counters. Residency is a VRAM question, so the pass test is dedicated absolute plus dedicated growth. Shared is host-side allocator slack and only fails on a gigabyte-scale jump, which is what real eviction/paging looks like."
+  }
+}

@@ -1,0 +1,15 @@
+0.00.089.253 I srv  llama_server: initializing ...
+0.00.089.263 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.089.875 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.097.242 I srv    load_model: loading model 'C:\models\Inkling-2-Mini-Q4G32-Q2G32.gguf'
+0.00.680.372 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.03.312.937 I cmn          init: llama threadpool init, n_threads = 6
+0.03.539.152 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 24576, kv_unified = 'false'
+0.03.546.612 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.03.546.649 I srv  server_run_i: model loaded
+0.03.546.653 I srv  server_on_li: listening on http://127.0.0.1:8080
+0.20.707.225 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.20.707.300 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.20.707.315 E srv    send_error: task id = 0, error: request (30032 tokens) exceeds the available context size (24576 tokens), try increasing it
+0.20.707.324 I slot      release: id  0 | task 0 | stop processing: n_tokens = 0, truncated = 0
+0.20.707.333 W srv          stop: cancel task, id_task = 0

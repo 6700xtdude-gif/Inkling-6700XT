@@ -1,0 +1,202 @@
+{
+  "label": "SUPPLEMENTARY - NOT the frozen gate",
+  "note": "Same prompts and grade_item as colab/run_spec003_gates.py. Frozen gate aborted at G2-01 on HTTP 500. Here each server error is recorded and counted FAIL.",
+  "model": "C:\\models\\Inkling-2-Mini-Jetsam-L5-outer1bit.gguf",
+  "server_error_items": [
+    "G2-01",
+    "G2-02",
+    "G2-03",
+    "G2-04",
+    "G2-05",
+    "G2-06",
+    "G2-07",
+    "G2-08",
+    "G2-09",
+    "G2-10"
+  ],
+  "g2_pass": 0,
+  "g2_total": 20,
+  "decode_mean_tok_per_s": 19.17,
+  "results": [
+    {
+      "id": "G2-01",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-02",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-03",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-04",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-05",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-06",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-07",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-08",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-09",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-10",
+      "category": "tool_call",
+      "pass": false,
+      "reason": "server_error (HTTP/exception; counted FAIL in this supplement only)",
+      "finish_reason": null,
+      "tok_per_s": null,
+      "server_error": "HTTPError: HTTP Error 500: Internal Server Error"
+    },
+    {
+      "id": "G2-11",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', '---', '+++', '@@']",
+      "finish_reason": "length",
+      "tok_per_s": 19.16,
+      "server_error": null
+    },
+    {
+      "id": "G2-12",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', '33']",
+      "finish_reason": "length",
+      "tok_per_s": 19.17,
+      "server_error": null
+    },
+    {
+      "id": "G2-13",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', '6700']",
+      "finish_reason": "length",
+      "tok_per_s": 19.16,
+      "server_error": null
+    },
+    {
+      "id": "G2-14",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', 'err != nil']",
+      "finish_reason": "length",
+      "tok_per_s": 19.16,
+      "server_error": null
+    },
+    {
+      "id": "G2-15",
+      "category": "code_diff",
+      "pass": false,
+      "reason": "missing markers: ['```diff', 'FILE_FLAG_NO_BUFFERING']",
+      "finish_reason": "length",
+      "tok_per_s": 19.17,
+      "server_error": null
+    },
+    {
+      "id": "G2-16",
+      "category": "json_schema",
+      "pass": false,
+      "reason": "no JSON object found",
+      "finish_reason": "length",
+      "tok_per_s": 19.16,
+      "server_error": null
+    },
+    {
+      "id": "G2-17",
+      "category": "json_schema",
+      "pass": false,
+      "reason": "no JSON object found",
+      "finish_reason": "length",
+      "tok_per_s": 19.15,
+      "server_error": null
+    },
+    {
+      "id": "G2-18",
+      "category": "debug",
+      "pass": false,
+      "reason": "missing markers: ['0x1002', '0x73DF']",
+      "finish_reason": "length",
+      "tok_per_s": 19.17,
+      "server_error": null
+    },
+    {
+      "id": "G2-19",
+      "category": "debug",
+      "pass": false,
+      "reason": "missing markers: ['4096']",
+      "finish_reason": "length",
+      "tok_per_s": 19.2,
+      "server_error": null
+    },
+    {
+      "id": "G2-20",
+      "category": "debug",
+      "pass": false,
+      "reason": "missing markers: ['Wave32', '32']",
+      "finish_reason": "length",
+      "tok_per_s": 19.2,
+      "server_error": null
+    }
+  ]
+}
