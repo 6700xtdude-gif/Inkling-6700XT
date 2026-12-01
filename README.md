@@ -182,7 +182,47 @@ Full per-turn tool counts, `cacheRead` tokens, prompt/gen timings, and VRAM tele
 
 ---
 
-## 5. Pi & Windows Agent Gotchas Solved
+## 5. The Hammer-Forged Hybrid (`Q4_G32/Q2_G32`) - What We Actually Run Now
+
+The `UD-Q4_K_XL` numbers above are the easy on-ramp. The daily driver is a hybrid quant we forge ourselves, because nothing published fits both the 12 GB card and the quality bar:
+
+- **Recipe:** looped-core routed experts (layers 6-17) at 4-bit, outer experts (0-5, 18-23) at ~2.25 bpw, embedding/output head at `Q6_K`, attention/dense at `Q8_0`. Text-only GGUF lands at **~10.6 GiB**, served with the loop-pinned `-ot` exile split from Section 3 (outer experts ride DDR4).
+- **QAD healing:** every expert block gets a short calibration pass (8 steps, real activations, seed 6700) before rounding, with a revert guard - if healing does not reduce quantization loss for a block, the unhealed weights ship instead. On the shipped build, `0/12` core layers reverted.
+- **Why a custom forge at all:** the outer-expert blocks use a layout `llama-quantize` cannot emit, so a free-tier Colab T4 is the only producer. Turnkey path: [colab/spec003_forge.py](colab/spec003_forge.py) + the one-click launcher notebook in [colab/](colab/), ~45-75 min end to end.
+
+### The Scoreboard (sealed 20-item gates battery: seed 6700, temp 0, held-out tasks)
+
+Quality is judged by a held-out 20-item battery (structured output, tool calls, reasoning, JSON) - not perplexity. Raw JSON per cell lives in `reports/spec003_gates_*.json`.
+
+| Build | Placement | Gates | Decode |
+| --- | --- | --- | --- |
+| Shipped hybrid | `-ot` exile (outer experts on DDR4) | **14/20** | `17.22 t/s` |
+| Same file, fully resident | no `-ot`, `-ub 128` | `13/20` | **`19.37 t/s (+12.5%)`** |
+
+`observed`: the VRAM exile buys the last quality point; full residency buys the speed back for one. Pick per workload - long agent sessions want the exile, short bursts want residency.
+
+### The diet ladder - every slimming attempt has failed (`0-for-8`)
+
+`observed` across eight sealed attempts ([SPEC008 result report](reports/SPEC008_SCAFFOLD_RESULT_2026-12-01.md), [SPEC009 result report](reports/SPEC009_CLEAN_FORGE_RESULT_2026-12-01.md), [diet menu](reports/JETSAM_MENU_2026-11-30.md)):
+
+| Attempt | Cut | Gates |
+| --- | --- | --- |
+| L3 / probe86 / L5 (11-29) | deeper expert + attention cuts | `6/20`, `3/20`, `0/20` |
+| S1 (12-01) | output head only, the community "near-zero-risk 114 MiB" cut | `11/20` |
+| S2 (12-01) | scaffolding recipe (emb/out/attn), exiled | `10/20` |
+| S3 (12-01) | same file, fully resident | `13/20` |
+| C1 (12-01, SPEC009) | full S2 map, forged clean single-step from original precision, fully resident | `13/20` |
+| CS1 (12-01, SPEC009) | the output-head cut, forged clean single-step (same lever as S1, done right) | `12/20` |
+
+Three findings worth anyone's time on a 12 GB RDNA 2 card:
+
+1. **The "near-zero-risk" output-head cut is not near-zero-risk here.** Exactly one tensor changed, verified - and it cost 3 points stacked (S1), still 2 points even forged clean from original precision (CS1). Falsified on this model/harness, whatever the forum lore says.
+2. **Structured JSON is the canary.** The schema/JSON battery item is the first thing to break under every output-head cut and every reasoning cap we have tested. If you shave this model, watch JSON output first.
+3. **The canary was a stacking artifact - and the exile is confirmed load-bearing (SPEC009 verdict).** Forging the same cuts clean from original precision (single rounding step, no requantize-stacking) resurrected the JSON canary in both builds - and healed one long-failing item for the first time ever - yet the count never reached the anchor's `14/20` (`13/20` fully resident at `19.36 t/s`, `12/20` in exile). New casualties always appear where the old ones heal. The shipped hybrid's `-ot` exile remains the only `14/20` configuration ever measured on this card, so the exile stays.
+
+---
+
+## 6. Pi & Windows Agent Gotchas Solved
 
 1. **Do not mismatch `ctx-size` and Pi `contextWindow` (and don't run 8K for multi-turn tool sessions):**
    Pi reserves `4,096` safety tokens internally; on an `8K` server, an unmatched `contextWindow: 8192` leaves barely `~4K` before auto-compaction/clamp cuts responses mid-turn, while our sequential 3-prompt Windows diagnostic test actually hit `8,000–10,156` tokens. Expanding to **`ctx-size = 32768`** (`q4_0`/`q4_0` KV) and setting Pi **`contextWindow: 32768`** / **`maxTokens: 4096`** 1:1 leaves generous headroom (~`2.1 GB` GDDR6 still free even on `Q4`) and lets Pi auto-compact cleanly before touching the server limit.
@@ -193,7 +233,7 @@ Full per-turn tool counts, `cacheRead` tokens, prompt/gen timings, and VRAM tele
 
 ---
 
-## 6. Quickstart Reproduction
+## 7. Quickstart Reproduction
 
 1. **Upgrade `C:\llama.cpp` to mainline `b12615`** (backs up existing `C:\llama.cpp` to `C:\llama.cpp.bak_b12427`):
    ```powershell
@@ -225,7 +265,7 @@ Full per-turn tool counts, `cacheRead` tokens, prompt/gen timings, and VRAM tele
 
 ---
 
-## 7. Repository Map
+## 8. Repository Map
 
 | Path | Purpose |
 | --- | --- |
@@ -253,3 +293,8 @@ Full per-turn tool counts, `cacheRead` tokens, prompt/gen timings, and VRAM tele
 | [reports/gpu_vram_depth_20261121_215044.csv](reports/gpu_vram_depth_20261121_215044.csv) | 2 s VRAM samples across all depth runs (851 rows) |
 | [scripts/warmup_test.py](scripts/warmup_test.py) | Live-server first-token latency + prefix-cache reuse ladder |
 | [reports/warmup_20261121_224721.json](reports/warmup_20261121_224721.json) | Warm-up ladder: cold / repeat / new-turn at 1.4K-19.6K tokens |
+| [colab/spec003_forge.py](colab/spec003_forge.py) | QAD forge engine - hammer-forged `Q4_G32/Q2_G32` producer (frozen, shipped-build provenance) |
+| [colab/SPEC009_Inkling2_Colab_QAD.ipynb](colab/SPEC009_Inkling2_Colab_QAD.ipynb) | One-click Colab launcher for the forge (T4/L4/A100) |
+| [reports/SPEC008_SCAFFOLD_RESULT_2026-12-01.md](reports/SPEC008_SCAFFOLD_RESULT_2026-12-01.md) | Sealed diet-ladder battery: S0 anchor / S1 / S2 / S3 verdicts + raw evidence links |
+| [reports/SPEC009_CLEAN_FORGE_RESULT_2026-12-01.md](reports/SPEC009_CLEAN_FORGE_RESULT_2026-12-01.md) | Sealed clean-forge battery: anchor / C1 cleanres / CS1 clean + the stacking-artifact verdict |
+| [specs/](specs/) | Frozen test specs (SPEC005-009) with append-only result/deviation logs - the full experiment record |
