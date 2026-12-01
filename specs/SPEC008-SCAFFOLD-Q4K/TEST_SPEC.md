@@ -92,3 +92,10 @@ _(entries appended below as cells complete; no hand-typed numbers)_
 ## Deviations log (append-only)
 
 _(none at freeze)_
+
+- PREFLIGHT observed 2026-12-01: model hashes and engine hash matched frozen record; GPU process check empty; System/Application Level 1/2 baseline count = 0.
+- S0-anchor — STATUS: ABORTED (observed 2026-12-01). Launch PID 9992 exited before health because the invoking command malformed the frozen -ot argument (raw stderr: error: invalid argument: blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU). No battery ran; no gates JSON exists for S0. Serve logs: reports/serve_spec008_S0-anchor_20261201_*.out.log and .err.log (exact timestamp from launch command). Queue halted per section 5/section 7; S1, S2, S3, S3b not run. Event sweep after abort: none
+- Deviation: runner command implementation error in S0 launch; frozen queue was not relaunched after health failure.
+
+- 2026-12-01 (GLM-5.3, night watch): encoding repair - the S0 abort entry above was appended in a non-UTF-8 codepage (em-dash and section marks arrived as mojibake); mojibake replaced with plain ASCII equivalents, entry content unchanged.
+- 2026-12-01 (GLM-5.3, night watch): S0 abort root cause = Start-Process array-join mangles the frozen -ot regex; the sealed script's backtick & call-operator form passes it correctly. Fix: parent wrote scripts/serve_spec008.ps1 (parameterized wrapper over the sealed flag set, absolute-path logs) and PRETEST-verified it on the shipped model before relaunch: health OK in 8 s, clean stop, GPU released, zero battery time spent. Queue resumed per 6700XT's standing overnight order ("you have teh night watch sailor"); frozen cells and flags unchanged - execution mechanics only. 6700XT note: haiku fallback authorized, runner's choice; luna retained.
