@@ -6,15 +6,16 @@ param(
     [Parameter(Mandatory=$true)][string]$Model,
     [Parameter(Mandatory=$true)][string]$Cell,
     [int]$Ub = 512,
-    [bool]$Ot = $true,
+    [string]$Ot = 'true',
     [string]$Kv = 'q4_0',
     [string]$OutLog = '',
     [string]$ErrLog = ''
 )
+$OtEnabled = $Ot -match '^(?i:true|1|yes|on)$'
 if (-not $OutLog) { $OutLog = "C:\Users\6700XT\.gemini\antigravity\scratch\Inkling-6700XT\reports\serve_spec008_${Cell}_$(Get-Date -Format 'yyyyMMdd_HHmmss').out.log" }
 if (-not $ErrLog) { $ErrLog = $OutLog -replace '\.out\.log$', '.err.log' }
 
-if ($Ot) {
+if ($OtEnabled) {
     & 'C:\llama.cpp\llama-server.exe' `
         -m $Model `
         -ngl 99 `
