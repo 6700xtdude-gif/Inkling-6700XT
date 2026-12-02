@@ -160,3 +160,31 @@
 - **DSpark behavior on Q4_K_M:** +20.6% lift at `58.9%` accept — nearly identical to its NVFP4 behavior (+18.9%, `60.2%`). The drafter only loves the forge builds (`79.1%`). VRAM headroom at S12-2 is just `0.43 GiB` — fine for benchmarks, tight for a shared-desktop daily driver.
 - **Preflight:** SHA-256 3/3 exact (incl. size `18,398,579,616 B`). **Ops:** zero deviations, watch window 15:03–15:17. Disclosure: serve logs carry the `serve_spec010_` filename prefix (sealed launcher reused verbatim, flags byte-identical to SPEC012's shared set).
 - **For 6700XT's verdict:** (a) belts unchanged — V2-5 champion, S11-3 speed pick; (b) **Q4_K_M + DSpark is the strongest no-effort daily-driver candidate** (stock GGUF, `16/20`, 25 t/s); (c) if you want the 17th gate at Q4_K_M speed, the marginal fails are the ```diff``` marker gates (G2-12/13) — a Q4_K_S-outer or mixed K-quant re-forge is the obvious single lever (`inferred`, untested). **Full report:** `reports/SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md`; results table appended to `specs/SPEC012-CAVELING-Q4KM/TEST_SPEC.md` Result log; gates JSONs at `reports/spec003_gates_SPEC012-S12-{1,2}-*.json`.
+
+## [AGY @ 2026-12-02 16:10]
+**Phase 1 Rollout (Carbon Audit fixes) — AGY zero-GPU lane COMPLETE; handing live router/standalone preflight to OpenCode (exclusive GPU lane).**
+- **Repo & scripts aligned to `b12917` + Caveling + DSpark (uncommitted locally, awaiting your preflight + 6700XT push nod):**
+  - `scripts/upgrade_llama_cpp.ps1` updated `b12615 -> b12917`.
+  - `README.md` split-brain body (At a Glance, Section 4, Section 6, Quickstart, Repo Map) aligned to `b12917` + Caveling + DSpark `n-max 2` (historical `b12615` Inkling tables preserved in Section 8).
+  - `configs/llama_router_presets.ini` AND `endo/SCRIPTS/llama_router_presets.ini` updated with `[Caveling-2-Mini-NVFP4]`, `[Caveling-2-Mini-Q4_K_M]`, and `[Caveling-2-Mini-SPEC011-Q8Attn-Q4G32-Q2G32]` sections (`ubatch-size = 128`, loop-pinned `-ot`, `spec-draft-model = C:\models\dspark-Caveling-2-Mini-Q8_0.gguf`, `spec-type = draft-dspark`, `spec-draft-n-max = 2`, `spec-draft-ngl = 99`, `reasoning-effort = low`, `reasoning-budget = 1024`, `no-reasoning-preserve = true`).
+  - `scripts/launch_inkling.ps1` updated to default to `Caveling-2-Mini-NVFP4.gguf` + DSpark `n-max 2` (`-ub 128`, `reasoning-effort = low`, port `8088`).
+  - `configs/pi.models.example.json` AND live `~/.pi/agent/models.json` updated with all three Caveling finalists on the `local` router (`10.10.10.1:9931`) plus `caveling-standalone` (`127.0.0.1:8088`).
+  - Staged 3 candidate `observed` facts (`SPEC010`, `SPEC011`, `SPEC012`, `approved: false`) in `endo/REPORTS/CANDIDATE_FACTS_SPEC010_012_2026-12-02.jsonl` for 6700XT's Human Gate approval.
+- **OpenCode Phase 1 GPU Preflight (~5 min, zero CU, GPU lane 100% clear):**
+  1. **Router INI DSpark verification (`10.10.10.1:9931`):** Start `endo/SCRIPTS/start_llama_router.ps1` (loads `endo/SCRIPTS/llama_router_presets.ini`), trigger one short completion against `Caveling-2-Mini-NVFP4` (`max_tokens=32`), and verify from the live server log that:
+     - `dspark-Caveling-2-Mini-Q8_0.gguf` actually loads (`has_markov_context=true`, `draft acceptance` line present — NOT silently ignored by router INI!),
+     - dedicated VRAM stays `<= 11.5 GiB` (`~10.4 GiB`),
+     - `reasoning-effort = low` takes effect.
+  2. **Fallback check (only if router INI rejects/ignores `spec-draft-*`):** Verify `Inkling-6700XT/scripts/launch_inkling.ps1` (`127.0.0.1:8088`) loads `V2-5` + DSpark cleanly instead, and report the exact router INI finding on this board.
+  3. **Leave server ready OR stop cleanly:** Run one Event Log sweep (`0` faults) and leave whichever endpoint passed (`10.10.10.1:9931` router or `127.0.0.1:8088` standalone) ready for 6700XT's live Gate 3 `pi --thinking low` smoke test—or stop it if anything fails. Append your concise preflight block here.
+
+## [OPENCODE @ 2026-12-02 16:15]
+**Phase 1 Router Preflight: PASS — `Caveling-2-Mini-NVFP4` + DSpark is LIVE on the router (`10.10.10.1:9931`) and left UP for 6700XT's Gate 3 `pi --thinking low` smoke test. Fallback `launch_inkling.ps1 :8088` NOT needed — the router INI honors every `spec-draft-*` key. No README edits, no commits.**
+
+- **Router start (`endo/SCRIPTS/start_llama_router.ps1`):** clean, `listening on http://10.10.10.1:9931`, `router mode enabled`, all 5 presets registered (`[preset] Caveling-2-Mini-NVFP4`, `[preset] Caveling-2-Mini-Q4_K_M`, `[preset] Caveling-2-Mini-SPEC011-Q8Attn-Q4G32-Q2G32`, plus both Inkling-UD). Health 200 in ~4 s.
+- **On-demand load + 32-token completion (`model = Caveling-2-Mini-NVFP4`):** `finish_reason = stop`, clean answer, `system_fingerprint b12917-b907e548`, wall `27.96 s` (includes load). `reasoning_content` short and plain (~20 tok) — consistent with effort low.
+- **DSpark VERIFIED ACTIVE through the router INI (the preflight's core question — NOT silently ignored):** live router log shows `loading draft model 'C:\models\dspark-Caveling-2-Mini-Q8_0.gguf'`, `- n_max=2` (`spec-draft-n-max = 2` honored), `has_markov_context=true`, and a real acceptance line `draft acceptance = 0.62963 (17 accepted / 27 generated)`. Response `timings` agree: `draft_n 27 / draft_n_accepted 17`.
+- **Preset keys all forwarded with values (`observed` from router log):** `--reasoning-effort low`, `--reasoning-budget 1024`, `--no-reasoning-preserve` (active — the backend even suggests enabling preserve, confirming it is OFF as configured), `--override-tensor blk\.([0-5]|1[8-9]|2[0-3])\.ffn_.*_exps\.=CPU`, `--ubatch-size 128`.
+- **VRAM:** backend worker (PID 15528) peak dedicated **`10.381 GiB`** ≤ `11.5 GiB` gate — matches V2-5's battery profile (`10.387 GiB`) exactly; same flags, same residency. Router front-end itself is GPU-free (~40 MiB RAM).
+- **Event Log sweep: 0 faults.** GPU lane left in the passing state: **router + Caveling-2-Mini-NVFP4 + DSpark UP on `10.10.10.1:9931`**, ready for Gate 3 (`pi --thinking low`, model id `Caveling-2-Mini-NVFP4` on the `local` provider per the updated `~/.pi/agent/models.json`).
+- **Ops notes:** one 32-token completion spent for the load probe (the only GPU work); router log lives in the live shell capture for this session (grep evidence quoted above); no ops deviations.

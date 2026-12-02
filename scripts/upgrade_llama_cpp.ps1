@@ -1,15 +1,16 @@
 <#
 .SYNOPSIS
-    Upgrade C:\llama.cpp from b12427 to official mainline b12615 (win-vulkan-x64).
-    Creates a rollback backup at C:\llama.cpp.bak_b12427 and preserves local helpers.
+    Upgrade C:\llama.cpp to official mainline b12917 (win-vulkan-x64).
+    Creates a timestamped rollback backup (e.g. C:\llama.cpp.bak_prev) and preserves local helpers.
+    Includes PR #32218 (Inkling-2/Caveling DSpark support) and #32898 (Vulkan FA compact bias).
 #>
 $ErrorActionPreference = "Stop"
 
-$Tag = "b12615"
-$ZipName = "llama-b12615-bin-win-vulkan-x64.zip"
+$Tag = "b12917"
+$ZipName = "llama-b12917-bin-win-vulkan-x64.zip"
 $Url = "https://github.com/ggml-org/llama.cpp/releases/download/$Tag/$ZipName"
 $InstallDir = "C:\llama.cpp"
-$BackupDir = "C:\llama.cpp.bak_b12427"
+$BackupDir = "C:\llama.cpp.bak_b12615"
 $WorkDir = Join-Path $env:TEMP "llama_upgrade_$Tag"
 $ZipPath = Join-Path $WorkDir $ZipName
 $ExtractDir = Join-Path $WorkDir "extracted"

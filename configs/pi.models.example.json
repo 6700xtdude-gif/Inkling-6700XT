@@ -8,6 +8,90 @@
             "apiKey": "local",
             "models": [
                 {
+                    "id": "Caveling-2-Mini-NVFP4",
+                    "name": "Caveling-2-Mini-NVFP4 (Quality Champ 32K + DSpark)",
+                    "reasoning": true,
+                    "input": [
+                        "text"
+                    ],
+                    "contextWindow": 32768,
+                    "maxTokens": 4096,
+                    "compat": {
+                        "supportsReasoningEffort": true,
+                        "maxTokensField": "max_tokens"
+                    },
+                    "thinkingLevelMap": {
+                        "off": "none",
+                        "minimal": "minimal",
+                        "low": "low",
+                        "medium": "medium",
+                        "high": "high",
+                        "xhigh": "xhigh"
+                    },
+                    "cost": {
+                        "input": 0,
+                        "output": 0,
+                        "cacheRead": 0,
+                        "cacheWrite": 0
+                    }
+                },
+                {
+                    "id": "Caveling-2-Mini-Q4_K_M",
+                    "name": "Caveling-2-Mini-Q4_K_M (Middleweight 32K + DSpark)",
+                    "reasoning": true,
+                    "input": [
+                        "text"
+                    ],
+                    "contextWindow": 32768,
+                    "maxTokens": 4096,
+                    "compat": {
+                        "supportsReasoningEffort": true,
+                        "maxTokensField": "max_tokens"
+                    },
+                    "thinkingLevelMap": {
+                        "off": "none",
+                        "minimal": "minimal",
+                        "low": "low",
+                        "medium": "medium",
+                        "high": "high",
+                        "xhigh": "xhigh"
+                    },
+                    "cost": {
+                        "input": 0,
+                        "output": 0,
+                        "cacheRead": 0,
+                        "cacheWrite": 0
+                    }
+                },
+                {
+                    "id": "Caveling-2-Mini-SPEC011-Q8Attn-Q4G32-Q2G32",
+                    "name": "Caveling-2-Mini-Q8Attn (Speed Pick 31 t/s + DSpark)",
+                    "reasoning": true,
+                    "input": [
+                        "text"
+                    ],
+                    "contextWindow": 32768,
+                    "maxTokens": 4096,
+                    "compat": {
+                        "supportsReasoningEffort": true,
+                        "maxTokensField": "max_tokens"
+                    },
+                    "thinkingLevelMap": {
+                        "off": "none",
+                        "minimal": "minimal",
+                        "low": "low",
+                        "medium": "medium",
+                        "high": "high",
+                        "xhigh": "xhigh"
+                    },
+                    "cost": {
+                        "input": 0,
+                        "output": 0,
+                        "cacheRead": 0,
+                        "cacheWrite": 0
+                    }
+                },
+                {
                     "id": "Inkling-2-Mini-UD-Q4_K_XL",
                     "name": "Inkling-2-Mini-UD-Q4_K_XL (Loop-Pinned 32K)",
                     "reasoning": true,

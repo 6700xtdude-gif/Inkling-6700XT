@@ -9,20 +9,20 @@
 > - **Zero-Forge Middleweight (`0 CU`, `S12-2`):** Stock `Caveling-2-Mini-Q4_K_M.gguf` + DSpark `n-max 2` hits **`16/20 @ 25.08 tok/s`** (`292.2 s` wall, `11.08 GiB` VRAM, `58.9%` accept, **`0/20` thinking loops**)—beating `NVFP4`'s speed by +8.5% and missing `17/20` by a single omitted ```` ```diff ```` fence ([SPEC012 Report](reports/SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md), [S12-2 JSON](reports/spec003_gates_SPEC012-S12-2-q4km-dspark2.json)).
 > - **Speed Pick (`11.22 CU`, `S11-3`):** Forging Caveling into our `11.11 GiB` `Q4G32/Q2G32` (`Q8_0` attn) layout + DSpark jumped decode to **`31.01 tok/s`** (`289.4 s` wall, **`9.11 GiB` VRAM**, `70.7%` accept) at **`15/20`**—confirming across three quant tiers that outer-expert precision in DDR4 is the quality lever ([SPEC011 Report](reports/SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md), [S11-3 JSON](reports/spec003_gates_SPEC011-S11-3-q8attn-dspark2.json)).
 
-**A plain-English field guide—with full lab receipts—for running Thinking Machines Lab's 26.5B looped MoE model on a 2021 mid-range gaming GPU using standard `llama.cpp` on Windows 11.**
+**A plain-English field guide—with full lab receipts—for running Thinking Machines Lab's 26.5B looped MoE family (**Inkling 2 Mini** and Caveman's concise-reasoning post-train, **Caveling 2 Mini**) on a 2021 mid-range gaming GPU using standard `llama.cpp` on Windows 11.**
 
 If you own a **12 GB AMD Radeon RX 6700 XT** (`gfx1031` / RDNA 2) and just realized it might actually run serious local AI—not just tiny toy chatbots—this repo is built for you. And if you review local AI hardware on YouTube or test builds yourself, every single number on this page has reproducible commands, locked random seeds, and raw JSON logs in [`reports/`](reports/) and [`specs/`](specs/).
 
-**No custom GPU engine is used here.** Every test in this repository runs on official mainline **`llama.cpp`** (`b12615`, Windows Vulkan). *(Our custom `6700XT.cpp` engine lives in a separate project for Qwen 3.8 / Qwen 4.)*
+**No custom GPU engine is used here.** Every test in this repository runs on official mainline **`llama.cpp`** (`b12917`, Windows Vulkan; earlier `SPEC003–009` baselines were sealed on `b12615`). *(Our custom `6700XT.cpp` engine lives in a separate project for Qwen 3.8 / Qwen 4.)*
 
 ### At a Glance
 
 - **The GPU:** 2021 AMD Radeon RX 6700 XT (`12 GB` GDDR6, `12,272 MiB` Vulkan, RDNA 2 / `gfx1031`, ReBAR on)
 - **The Rest of the Rig:** AMD Ryzen 5 5600 (6C/12T), `64 GB` DDR4-3200, Windows 11 Pro
-- **The Engine:** Official mainline [`llama.cpp` `b12615`](https://github.com/ggml-org/llama.cpp) (`win-vulkan-x64`) — no ROCm Linux dual-boot required
+- **The Engine:** Official mainline [`llama.cpp` `b12917`](https://github.com/ggml-org/llama.cpp) (`win-vulkan-x64`, includes Inkling-2/Caveling DSpark support `#32218` + Vulkan FA compact bias `#32898`) — no ROCm Linux dual-boot required
 - **The Agent Tested:** [`pi`](configs/pi.models.example.json) running real Windows PowerShell and file-editing tasks at a full **32K context window** (~24,000 words of working memory)
-- **Measured Speed:** **`14–19.4 tokens/sec`** (roughly **10–14 words per second**—faster than you can read)
-- **Modality Scope:** **Text-only.** Inkling 2 Mini has a separate vision projector (`mmproj`) for images; we omit it on purpose so every megabyte of your 12 GB card goes to intelligence, tool calling, and 32K memory.
+- **Measured Speed (`b12917` + DSpark):** **`23.1–31.0 tokens/sec`** (roughly **17–23 words per second**—well ahead of reading speed; earlier `b12615` nodraft baselines ran `14–19.4 tok/s`)
+- **Modality Scope:** **Text-only.** Inkling / Caveling 2 Mini has a separate vision projector (`mmproj`) for images; we omit it on purpose so every megabyte of your 12 GB card goes to intelligence, tool calling, DSpark drafting, and 32K memory.
 
 ---
 
@@ -66,22 +66,24 @@ When people try to cram a big model onto a 12 GB card, they often grab a 3-bit (
 
 ---
 
-## 4. Three Ways to Run It (Pick Your Setup)
+## 4. Three Ways to Run It on `b12917` + DSpark (Pick Your Setup)
 
-You have three tested ways to run Inkling 2 Mini on an RX 6700 XT at full **32K context**, depending on whether you want a simple download, maximum smarts, or maximum speed:
+You have three tested ways to run the **Caveling / Inkling 2 Mini** family on an RX 6700 XT at full **32K context** on mainline **`llama.cpp b12917`** with Caveman's `0.40 GB` **DSpark** draft head (`--spec-type draft-dspark --spec-draft-n-max 2`), depending on whether you want top accuracy, balanced speed, or peak tokens/sec:
 
-| Option | File Size | Where It Lives | Live 32K Speed | 20-Task Score | Best For |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Easy Download (`UD-Q4_K_XL`)** | `16.42 GiB` | Middle 12 layers in VRAM (`~10.2–10.6 GB` total), outer 12 in DDR4 | **`13.9–14.4 tok/s`** *(15.5 t/s bench)* | 3/3 live `pi` suite | **Zero setup fuss.** Download from Hugging Face and run. |
-| **2. Quality Pick (`Q4G32/Q2G32`)** | **`11.11 GiB`** | Middle 12 @ 4-bit (`~6.4 GiB`) + wiring in VRAM; outer 12 @ ~2.25-bit (`~3.2 GiB`) in DDR4 | **`17.2 tok/s`** | **`14/20`** *(reproduced 3×)* | **Daily agent / coding / Windows admin work.** Best accuracy measured. |
-| **3. Speed Pick (`CleanS2`)** | **`10.59 GiB`** | **100% inside 12 GB VRAM** (`11.48 GiB` peak, zero RAM offload, `-ub 128`) | **`19.4 tok/s` (`+12.5%`)** | **`13/20`** | **Short, snappy bursts** where speed matters more than the last quality point. |
+| Option | File Size | Where It Lives (`-ot` outer DDR4, `-ub 128`) | Live 32K Speed | 20-Task Score | Thinking Loops | Best For |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1. Quality Champion (`Caveling NVFP4` + DSpark)** | `16.98 GiB` *(0 CU)* | Core `NVFP4` (`6.41 GiB`) + 168 `BF16` attn + DSpark in VRAM (**`10.39 GiB`** peak); outer `NVFP4/Q8_0` in DDR4 | **`23.11 tok/s`** *(`291.1 s` wall)* | **`17/20`** | **`0/20`** | **Daily agent / coding / Windows admin work.** Highest accuracy, cleanest headroom (`~1.1 GiB` free), zero Colab setup. |
+| **2. Zero-Forge Middleweight (`Caveling Q4_K_M` + DSpark)** | `17.14 GiB` *(0 CU)* | Core `Q4_K/Q5_0` (`7.36 GiB`) + `BF16` attn + DSpark in VRAM (`11.08 GiB` peak); outer `Q4_K/Q5_0` in DDR4 | **`25.08 tok/s`** *(`292.2 s` wall)* | **`16/20`** | **`0/20`** | **Fast zero-CU download** if your desktop VRAM is clear (`~0.43 GiB` margin under `11.5 GiB`). |
+| **3. Speed Pick (`Forged Caveling Q8Attn` + DSpark)** | **`11.11 GiB`** *(`11.22 CU`)* | Core `Q4_0` (`6.41 GiB`) + `Q8_0` attn + DSpark in VRAM (**`9.11 GiB`** peak); outer `Q2_G32` (`3.20 GiB`) in DDR4 | **`31.01 tok/s`** *(`289.4 s` wall)* | **`15/20`** | `2/20` | **Maximum decode speed & lightest VRAM (`9.11 GiB`)** when speed beats the last 2 gates. |
 
-### How We Built Options #2 and #3 (Free-Tier Google Colab Forge)
+*Earlier `b12615` Inkling-2-Mini setups (`UD-Q4_K_XL` `16.42 GiB` @ `13.9–14.4 tok/s`, `Q4G32/Q2G32` `11.11 GiB` @ `17.2 tok/s` `14/20`, and 100%-VRAM `CleanS2` `10.59 GiB` @ `19.4 tok/s` `13/20`) remain archived in Section 8 below as historical baselines.*
 
-Nothing published online could fit both our 12 GB card and our tool-calling bar, so we built a **one-click Google Colab notebook** ([`colab/SPEC009_Inkling2_Colab_QAD.ipynb`](colab/SPEC009_Inkling2_Colab_QAD.ipynb)) that anyone can run—no expensive workstation GPU needed (works on a T4 or L4):
+### How We Built Option #3 (Google Colab QAD Forge)
 
-- It pulls the official `19.53 GB` checkpoint directly inside Colab, strips the unused vision tower, keeps the **3× looped middle experts at 4-bit (`~6.4 GiB`)**, and compresses the **1× outer experts to custom ~2.25-bit (`~3.2 GiB`)** using short activation-calibrated healing (`8` steps/layer, seed `6700`, reverting any layer that doesn't improve).
-- For **Option #3 (`CleanS2`, `10.59 GiB`)**, we forged the exact same experts cleanly from the original checkpoint while trimming the non-expert "wiring" (embeddings, output head, and attention layers) down to `Q4_K` so the whole model plus a 32K `q4_0` KV cache fits inside 12 GB VRAM with zero CPU offload.
+To test whether native RDNA 2 `Q4_0`/`Q2_0` blocks could beat `NVFP4` speed while keeping Caveling's `17/20` score, we built a **one-click Google Colab notebook** ([`colab/SPEC011_Caveling2_Colab_QAD.ipynb`](colab/SPEC011_Caveling2_Colab_QAD.ipynb), forked from [`colab/SPEC009_Inkling2_Colab_QAD.ipynb`](colab/SPEC009_Inkling2_Colab_QAD.ipynb)) that runs on a T4 or L4:
+
+- It pulls the official `19.53 GB` checkpoint directly inside Colab, strips the unused vision tower, keeps the **3× looped middle experts at 4-bit (`Q4_0`, `~6.41 GiB`)**, and compresses the **1× outer experts to ~2.25-bit (`Q2_G32`, `~3.20 GiB`)** with 40-step activation-calibrated healing (`seed = 6700`, `0/24` reverts, `-54.5%` outer MSE loss).
+- On `b12917` + DSpark, that delivered **`31.01 tok/s`** (`70.7%` draft accept, `9.11 GiB` VRAM) at **`15/20`**—proving that `Q4_0` core blocks are RDNA 2's speed king while outer-expert precision in DDR4 carries the last 2 quality points.
 
 ---
 
@@ -123,39 +125,35 @@ We ran eight locked experiments trying to shrink the `11.11 GiB` build further w
 - **The forum-famous "free 114 MB output-head cut" wasn't free here:** Cutting just `output.weight` from `Q6_K` to `Q4_K` dropped the score by **3 points** when stacked onto an existing GGUF (`11/20`), and still cost **2 points** even when forged clean in one step from original weights (`12/20`).
 - **Double-quantizing caused the JSON bug—but fitting 100% in VRAM still trades 1 point:** Trimming embeddings, output head, and attention to `Q4_K` shrunk the file to `10.59 GiB`, let it run **100% inside 12 GB VRAM** at **`19.37 tok/s` (`+12.5%`)**, and initially scored **`13/20`**—breaking our structured JSON test every time. Re-forging that exact map cleanly in one pass on a Colab L4 resurrected the JSON test, yet two other tool-call prompts slipped instead—landing on the exact same **`13/20`** at **`19.36 tok/s`** ([full report](reports/SPEC009_CLEAN_FORGE_RESULT_2026-12-01.md)).
 
-**Where things stand today:** The automated VRAM and 20-prompt benchmarks are sealed. The **`11.11 GiB` exiled hybrid (`14/20` @ `17.2 tok/s`)** stays our quality leader, and the **`10.59 GiB` clean-forged build (`13/20` @ `19.4 tok/s`, zero offload)** is our speed leader. Next up is real-world daily Windows administration inside `pi` to decide which finalist earns the permanent daily-driver slot.
+**Where things stand today:** The automated VRAM and 20-prompt benchmarks through `SPEC012` are sealed on **`llama.cpp b12917` + DSpark**. Stock **`Caveling-2-Mini-NVFP4` + DSpark `n-max 2` (`17/20 @ 23.11 tok/s`, `10.39 GiB`, `0/20` loops)** is the quality champion, **`Caveling-2-Mini-Q4_K_M` + DSpark (`16/20 @ 25.08 tok/s`, `11.08 GiB`)** is the zero-CU middleweight, and **Forged `Caveling Q8Attn` + DSpark (`15/20 @ 31.01 tok/s`, `9.11 GiB`)** is the speed leader. Next up is live Gate 3 testing inside `pi` (`--thinking low`) and testing a `0 CU` local `Q4_0`-core + `NVFP4`-outer splice.
 
 ---
 
 ## 7. Quickstart on Windows 11 (Copy-Paste)
 
-### Option A — Quickest Path (`UD-Q4_K_XL` + `pi` Router)
+### Option A — Recommended Path (`Caveling-2-Mini-NVFP4` + DSpark on `b12917`)
 
-1. **Install or upgrade `C:\llama.cpp` to mainline `b12615`** (safely backs up any existing folder):
+1. **Install or upgrade `C:\llama.cpp` to mainline `b12917`** (required for Inkling-2/Caveling DSpark support; safely backs up any existing folder):
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/upgrade_llama_cpp.ps1
    ```
-2. **Download & SHA-256 verify `UD-Q4_K_XL` (`Mainline_Support`) to `C:\models\`:**
-   ```powershell
-   python scripts/download_inkling.py
-   ```
-   *(Uses `HF_TOKEN` from your environment or `~/.cache/huggingface/token` across 12 parallel workers.)*
+2. **Download `Caveling-2-Mini-NVFP4.gguf` (`18.23 GB`) and `dspark-Caveling-2-Mini-Q8_0.gguf` (`0.40 GB`)** from [`caveman-so/caveling-2-mini-GGUF`](https://huggingface.co/caveman-so/caveling-2-mini-GGUF) into `C:\models\`. *(Or run `python scripts/download_inkling.py` if you want the older `UD-Q4_K_XL` Inkling baseline.)*
 3. **Verify the exact VRAM vs. DDR4 layer split before launching:**
    ```powershell
-   python scripts/inspect_inkling_tensors.py
+   python scripts/inspect_inkling_tensors.py --path C:\models\Caveling-2-Mini-NVFP4.gguf
    ```
-4. **Launch the server (router mode for `pi`, or standalone):**
+4. **Launch the standalone server (`127.0.0.1:8088`, `32K` `q4_0` KV + loop-pinned `-ot` + DSpark `n-max 2`):**
    ```powershell
-   C:\llama.cpp\llama.exe serve --models-dir C:\models --models-preset configs\llama_router_presets.ini --models-max 1 --host 127.0.0.1 --port 9931
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/launch_inkling.ps1
    ```
-   *(Or standalone on port `8088`: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/launch_inkling.ps1`.)*
+   *(Or launch router mode on port `9931` for `pi`: `C:\llama.cpp\llama.exe serve --models-dir C:\models --models-preset configs\llama_router_presets.ini --models-max 1 --host 127.0.0.1 --port 9931`.)*
 5. **Point `pi` (`~/.pi/agent/models.json`) at [`configs/pi.models.example.json`](configs/pi.models.example.json)** so `contextWindow: 32768` matches the server 1:1, then run `pi --thinking low`.
 
-### Option B — Forge the `11.11 GiB` Quality Pick or `10.59 GiB` Speed Pick in Google Colab
+### Option B — Forge the `11.11 GiB` Speed Pick (`31.01 tok/s`) in Google Colab
 
-1. Upload [`colab/SPEC009_Inkling2_Colab_QAD.ipynb`](colab/SPEC009_Inkling2_Colab_QAD.ipynb) and [`colab/data/calibration_corpus_seed6700.jsonl`](colab/data/calibration_corpus_seed6700.jsonl) to your Google Drive (`Gemini_Research_Bridge/`).
+1. Upload [`colab/SPEC011_Caveling2_Colab_QAD.ipynb`](colab/SPEC011_Caveling2_Colab_QAD.ipynb) and [`colab/data/calibration_corpus_seed6700.jsonl`](colab/data/calibration_corpus_seed6700.jsonl) to your Google Drive (`Gemini_Research_Bridge/`).
 2. Open the notebook in Colab, pick a **T4** or **L4** GPU runtime, and click **Runtime → Run all** (check [`colab/README.md`](colab/README.md) for the step-by-step walkthrough).
-3. Download the finished GGUF to `C:\models\` and serve it with [`scripts/serve_spec008.ps1`](scripts/serve_spec008.ps1).
+3. Download the finished GGUF to `C:\models\` and serve it with [`scripts/serve_spec010.ps1`](scripts/serve_spec010.ps1) or [`scripts/launch_inkling.ps1`](scripts/launch_inkling.ps1).
 
 ---
 
@@ -213,13 +211,13 @@ Three back-to-back Windows PowerShell tasks in one continuous session ([`SMOKE_T
 | [`configs/llama_router_presets.ini`](configs/llama_router_presets.ini) | Ready-to-run `llama.cpp` router preset (`32K` `q4_0` KV + loop-pinned `-ot`) |
 | [`configs/pi.models.example.json`](configs/pi.models.example.json) | Sanitized `pi` client config (`32768` context + `thinkingLevelMap`) |
 | [`SMOKE_TEST_SUITE.md`](SMOKE_TEST_SUITE.md) | 3-prompt Windows PowerShell smoke suite & pass/fail rubric |
-| [`scripts/upgrade_llama_cpp.ps1`](scripts/upgrade_llama_cpp.ps1) | Mainline `b12615` Windows Vulkan installer with backup |
+| [`scripts/upgrade_llama_cpp.ps1`](scripts/upgrade_llama_cpp.ps1) | Mainline `b12917` Windows Vulkan installer with rollback backup |
 | [`scripts/download_inkling.py`](scripts/download_inkling.py) | 12-worker resumable Hugging Face downloader + SHA-256 check |
-| [`scripts/inspect_inkling_tensors.py`](scripts/inspect_inkling_tensors.py) | Prints exact VRAM vs. DDR4 byte splits for any Inkling GGUF |
-| [`scripts/launch_inkling.ps1`](scripts/launch_inkling.ps1) | Standalone `llama-server` launcher (`32K`, `q4_0` KV) |
-| [`scripts/serve_spec008.ps1`](scripts/serve_spec008.ps1) | Launcher supporting both `-ot` hybrid and full-VRAM `-ub 128` modes |
-| [`colab/spec009_forge.py`](colab/spec009_forge.py) | Custom QAD forge script (runs on free-tier Colab T4/L4) |
-| [`colab/SPEC009_Inkling2_Colab_QAD.ipynb`](colab/SPEC009_Inkling2_Colab_QAD.ipynb) | One-click Colab launcher notebook |
+| [`scripts/inspect_inkling_tensors.py`](scripts/inspect_inkling_tensors.py) | Prints exact VRAM vs. DDR4 byte splits for any Inkling/Caveling GGUF |
+| [`scripts/launch_inkling.ps1`](scripts/launch_inkling.ps1) | Standalone `llama-server` launcher (defaults to `Caveling-2-Mini-NVFP4` + DSpark `n-max 2`, `32K` `q4_0` KV) |
+| [`scripts/serve_spec010.ps1`](scripts/serve_spec010.ps1) | Parameterized `b12917` + DSpark benchmark launcher |
+| [`colab/spec011_forge.py`](colab/spec011_forge.py) | Custom Caveling QAD forge script (runs on Colab T4/L4) |
+| [`colab/SPEC011_Caveling2_Colab_QAD.ipynb`](colab/SPEC011_Caveling2_Colab_QAD.ipynb) | One-click Colab launcher notebook |
 | [`colab/run_spec003_gates.py`](colab/run_spec003_gates.py) | 20-prompt held-out coding/tool/JSON test runner |
 | [`reports/`](reports/) | All raw `llama-bench` outputs, VRAM CSVs, and post-run reports |
 | [`specs/`](specs/) | Frozen pre-run test specs and append-only result logs |
