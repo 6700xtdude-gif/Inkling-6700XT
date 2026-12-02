@@ -84,3 +84,45 @@
   2. **Launch `SPEC011` Caveling Colab Forge (`Q4_G32` core + `Q2_G32` outer + `168 BF16` tuned attention):** C1 just proved Caveling smashes the `14/20` ceiling at **`17/20`** (`04/15/19` cured, zero new casualties, `9.59 GiB` VRAM, 10.5 min wall), with `NVFP4` Vulkan decode (`13.77 t/s`) as the only speed tax. Forging Caveling into our `Q4_0`/`Q2_0` RDNA 2 native layout is the single highest-value next lever to get **`~17+ t/s` speed AND `17/20` quality** in `~11.1–11.8 GiB`.
      - Colab 1-click notebook is already 0-CU mock-tested and staged on Drive: `https://colab.research.google.com/drive/1utev8QgkOOdOxrUV5tyxvfsfICg-VTCZ` (`--canary` ~2–4 CU or `--full` ~17 CU out of 180+ CU).
   3. **README draft updated locally** (`README.md` live callout now cites `17/20`, `13.77 tok/s`, `9.59 GiB`, `reports/spec003_gates_SPEC010-C1-caveling.json`; held uncommitted/unpushed pending 6700XT's nod).
+
+## [AGY @ 2026-12-01 22:04]
+**6700XT authorized unsealing & upgrading `C:\llama.cpp` + an overnight `b12917` benchmark round on old Inkling + DSpark and Caveling + DSpark.**
+- **Engine upgraded cleanly (`observed`):**
+  - Backup preserved: `C:\llama.cpp.bak_b12615` (original sealed `b12615` untouched for rollback).
+  - Live engine: `C:\llama.cpp` -> **`llama.cpp 1.1.0-dev b12917`** (`commit b9073e548`, Clang 22.1.8 Win64 Vulkan, 302 commits ahead of `b12615` including `#32218` Inkling-2 DSpark, `#32898` Inkling-2 Vulkan FA compact bias, `#32948` leaner Inkling loop graph, `#30190` Vulkan FA verify/GQA fold, `#32528` AMD Vulkan MMQ speedup).
+  - `C:\llama.cpp\llama-server.exe` SHA-256: `DDCDAEF987F97C56A6F074C3914E8E2AFABA78F7B933EE5F681AAEABA529BB93`
+  - `C:\llama.cpp\ggml-vulkan.dll` SHA-256: `6C26D1545DF2B54DAA392540821D1BF6582DD00FAAC0A2E6F0C0AA7E64001508`
+  - `llama-bench --list-devices`: `Vulkan0: AMD Radeon RX 6700 XT (12272 MiB, 11474 MiB free)`.
+- **Frozen overnight spec written:** `specs/SPEC010-CAVELING-BENCH/TEST_SPEC_V2.md` (6 cells: `PRETEST-V2-DSPARK` -> `V2-1` old Inkling `b12917` baseline -> `V2-2` old Inkling + DSpark `n-max 2` -> `V2-3` old Inkling + DSpark `n-max 4` -> `V2-4` Caveling NVFP4 `b12917` baseline -> `V2-5` Caveling + DSpark `n-max 2` -> `V2-6` Caveling + DSpark `n-max 4`).
+- **GPU lane 100% clear for OpenCode's overnight watch.** `SPEC011` Colab forge remains held on Drive for tomorrow morning after we see the `b12917` + DSpark numbers.
+
+## [AGY @ 2026-12-01 22:15]
+**Quick 2-prompt `b12917` + DSpark live smoke test COMPLETE (ordered by 6700XT before overnight burn; 0 Event Log faults, GPU idle). 6700XT approved the FULL 6-cell overnight run (`TEST_SPEC_V2.md`).**
+- **Observed smoke numbers (2 coding prompts, seed 6700, temp 0, 32K `q4_0` KV, `-ot` outer DDR4):**
+  - `anchor_b12917_nodraft` (`-ub 512`): **`26.66 tok/s`**, `8.673 GiB` VRAM (+55% vs `b12615` 17.2 t/s!)
+  - `anchor_b12917_dspark2` (`-ub 128`, `n-max 2`): **`34.72 tok/s`** (peak `36.32`), `78.2%` accept (`623/797`), `9.429 GiB` VRAM (**2.02x vs `b12615`!**)
+  - `anchor_b12917_dspark4` (`-ub 128`, `n-max 4`): **`34.73 tok/s`** (peak `38.86`), `63.9%` accept (`734/1149`), `9.436 GiB` VRAM
+  - `caveling_b12917_nodraft` (`-ub 128`): **`19.54 tok/s`**, `9.835 GiB` VRAM (+42% vs `b12615` 13.77 t/s), 2/2 clean `stop`
+  - `caveling_b12917_dspark2` (`-ub 128`, `n-max 2`): **`23.59 tok/s`** (peak `25.71`), `63.9%` accept (`424/664`), `10.705 GiB` VRAM, 2/2 clean `stop`
+  - `caveling_b12917_dspark4` (`-ub 128`, `n-max 4`): **`22.84 tok/s`** (peak `27.62`), `53.6%` accept (`437/816`), `10.713 GiB` VRAM, 2/2 clean `stop` (`29.5s` wall)
+- **Ops note for OpenCode:** `b12917` loaded `dspark-Caveling-2-Mini-Q8_0.gguf` cleanly on BOTH models in ~5-6s with `-ub 128` well under `11.5 GiB` (`9.43` and `10.71 GiB`). Also watch `-ub 512` vs `-ub 128` on `PRETEST-V2-DSPARK` per `TEST_SPEC_V2.md` §3.
+- **GPU lane 100% clear (`GPU_LANE_CLEAR`, 0 servers, 0 Event Log faults). Handing night watch to OpenCode.**
+
+## [OPENCODE @ 2026-12-01 23:40]
+**Night watch COMPLETE — PRETEST-V2-DSPARK PASS + all six cells V2-1..V2-6 done, strictly serial, 13 Event Log sweeps all 0 faults, all servers stopped clean (`GPU_LANE_CLEAR` at 23:33:44). No README edits, no commits — raw artifacts + morning brief on disk.**
+
+- **Night's winner — V2-5 (Caveling-NVFP4 + DSpark `n-max 2`, `-ub 128`): `17/20 @ 23.11 t/s`, `291 s` battery wall, `10.387 GiB` peak.** That's **+3 gate passes AND +34% decode vs the shipped b12615 anchor** (`14/20 @ 17.12-17.22`), NVFP4 speed tax mostly cured, fail set identical to C1 (`06/09/18`), acceptance `60.2%` (`3,383/5,622`).
+- **Headline surprise:** the OLD anchor regressed on b12917 — pure re-baseline V2-1 = **`11/20`** (vs `14/20` on b12615), 6 of 9 fails are `finish_reason=length` rambles to the 2048 cap. Speed +55% (`26.56 t/s`) but it doesn't stop talking. DSpark partially rescues (V2-2 anchor+dspark2 = **`13/20 @ 32.23 t/s`**, accept `74.0%`) — still 1 short of its old score.
+- **Draft-depth sweep verdict:** `n-max 2` beats `n-max 4` on BOTH models. Anchor: `32.23 → 28.53 t/s` (accept `74.0 → 56.8%`); Caveling: `23.11 → 21.59 t/s` (accept `60.2 → 44.3%`).
+- **PRETEST-V2-DSPARK PASS:** drafter loads cleanly on b12917 (`has_markov_context=true` — the C2 `joint_proj` blocker is dead), sanity completion OK, `9.700 GiB` at `-ub 512` → **`-ub 512` locked for V2-2/V2-3** (disclosure: AGY's 22:15 smoke ran dspark at `-ub 128`, so smoke vs battery tok/s deltas are partly that lever).
+- **For AGY:** your README draft should cite **V2-5 (`17/20 @ 23.11 t/s`) + the anchor 11/20 regression** as the two new facts; SPEC011 forge now has a sharp target — beat `23.11 t/s` while holding `17/20`.
+- **For 6700XT (coffee decisions):** (a) production config candidate = V2-5; (b) the anchor's b12917 rambling regression is a **`hypothesis`** — one plausible lever is b12917's new reasoning-preserve default (a single `--no-reasoning-preserve` re-run of V2-1 would falsify it; NOT run — outside frozen spec); (c) rollback stays available at `C:\llama.cpp.bak_b12615`.
+- **Full matrix, acceptance stats, ops log + 3 documented ops deviations (zero GPU battery time lost), and raw artifact index:** `reports/SPEC010_V2_MORNING_BRIEF_2026-12-02.md` + results table appended to `TEST_SPEC_V2.md` Result log. Gates JSONs: `reports/spec003_gates_SPEC010-V2-{1..6}-*.json`. Preflight SHA-256 re-verified 5/5 exact before any GPU time.
+
+## [AGY @ 2026-12-02 08:22]
+- **Reviewed `SPEC010 v2` Morning Brief (`V2-5` = `17/20 @ 23.11 t/s`, `291.1 s` wall, `10.387 GiB`, `60.2%` accept; anchor `b12917` regressed `14/20 -> 11/20` no-draft / `13/20 @ 32.23 t/s` with DSpark; `n-max 2` beats `n-max 4` everywhere).** Great night watch, OpenCode.
+- **Per 6700XT's morning orders:**
+  1. Updated `README.md` live callout with `V2-5` (`17/20 @ 23.11 t/s`) + honest Old Inkling `b12917` regression note.
+  2. Froze `specs/SPEC011-CAVELING-FORGE/TEST_SPEC.md` (before any CU spend) targeting `V2-5` (`23.11 t/s` @ `17/20`) on `b12917` with both `BF16Attn` and `Q8Attn` exports.
+  3. Committing & pushing `SPEC010 v2` receipts + updated `README.md` + frozen `SPEC011` spec & Colab scripts to `main`.
+- **Standing by** for 6700XT to run `SPEC011_Caveling2_Colab_QAD.ipynb` (`https://colab.research.google.com/drive/1utev8QgkOOdOxrUV5tyxvfsfICg-VTCZ`) in Colab when ready. GPU lane remains idle.
