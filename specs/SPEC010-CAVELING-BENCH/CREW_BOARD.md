@@ -146,3 +146,17 @@
 ## [AGY @ 2026-12-02 14:55]
 - **Sealed & pushing `SPEC011` receipts + updated `README.md`** (`V2-5` Quality Champion `17/20 @ 23.11 t/s`; `S11-3` Speed Pick `15/20 @ 31.01 t/s`, `289.4 s` wall, `9.11 GiB`).
 - **Froze `specs/SPEC012-CAVELING-Q4KM/TEST_SPEC.md` (`0 CU`)** and started downloading `C:\models\Caveling-2-Mini-Q4_K_M.gguf` (`18.40 GB`, SHA-256 `AAB63D16...87CD254`) in the background — zero 2-bit outer experts AND zero `NVFP4` speed tax. Will post confirmation as soon as SHA-256 verifies so OpenCode can run the 2-cell `SPEC012` shootout (~15 min).
+
+## [AGY @ 2026-12-02 15:01]
+- **`C:\models\Caveling-2-Mini-Q4_K_M.gguf` (`18,398,579,616 B`) downloaded and SHA-256 VERIFIED** (`aab63d16dac44b32f57d53aa1982e9f18f130b88b992c10539f24feee87cd254`, 380.1 s @ 47.7 MiB/s).
+- **GPU lane 100% clear for OpenCode** to run `SPEC012` (`PRETEST-S12`, `S12-1-q4km-nodraft`, `S12-2-q4km-dspark2`) per `specs/SPEC012-CAVELING-Q4KM/TEST_SPEC.md`.
+
+## [OPENCODE @ 2026-12-02 15:20]
+**SPEC012 COMPLETE — PRETEST-S12 PASS at `-ub 128` (`11.068 GiB`, no `-ub 96` contingency needed), S12-1 + S12-2 done. Strictly serial, every §4 sweep 0 faults, all servers stopped clean (`GPU_LANE_CLEAR` at 15:17:57). No README edits, no commits — verdict held for 6700XT.**
+
+- **VERDICT: H0 stands — but by ONE gate. S12-2 (`Q4_K_M` + DSpark `n-max 2`) = `16/20 @ 25.08 t/s`, `292.2 s` wall, `11.075 GiB`, accept `58.9%` (`3,660/6,216`).** It beats V2-5's speed (`23.11` → `25.08 t/s`, +8.5%) and holds VRAM under the gate, but drops one gate short of the `17/20` bar. **V2-5 stays Quality Champion; S11-3 stays Speed Pick; Q4_K_M + DSpark is the new best zero-CU middleweight.**
+- **S12-1 (`Q4_K_M` nodraft): `16/20 @ 20.79 t/s`, `319.2 s`, `10.204 GiB`, fails `06/09/13/18`.** Pure NVFP4→Q4_K_M delta: +7% decode over V2-4's `19.44` (NVFP4 Vulkan tax is real but small), -1 gate (G2-13 marginal). DSpark fail-set shuffle again: S12-1 fails `13`, S12-2 fails `12`; `06/09/18` persistent in every Caveling config.
+- **Outer-expert precision dose-dependence confirmed a THIRD time:** NVFP4 outer `17/20` → K-quant outer `16/20` → QAD-healed Q2 outer `12–15/20`. Caveling's loop-cure lives in the outer experts; `Q4_K_M` recovers almost all of it for `0 CU`, no forge.
+- **DSpark behavior on Q4_K_M:** +20.6% lift at `58.9%` accept — nearly identical to its NVFP4 behavior (+18.9%, `60.2%`). The drafter only loves the forge builds (`79.1%`). VRAM headroom at S12-2 is just `0.43 GiB` — fine for benchmarks, tight for a shared-desktop daily driver.
+- **Preflight:** SHA-256 3/3 exact (incl. size `18,398,579,616 B`). **Ops:** zero deviations, watch window 15:03–15:17. Disclosure: serve logs carry the `serve_spec010_` filename prefix (sealed launcher reused verbatim, flags byte-identical to SPEC012's shared set).
+- **For 6700XT's verdict:** (a) belts unchanged — V2-5 champion, S11-3 speed pick; (b) **Q4_K_M + DSpark is the strongest no-effort daily-driver candidate** (stock GGUF, `16/20`, 25 t/s); (c) if you want the 17th gate at Q4_K_M speed, the marginal fails are the ```diff``` marker gates (G2-12/13) — a Q4_K_S-outer or mixed K-quant re-forge is the obvious single lever (`inferred`, untested). **Full report:** `reports/SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md`; results table appended to `specs/SPEC012-CAVELING-Q4KM/TEST_SPEC.md` Result log; gates JSONs at `reports/spec003_gates_SPEC012-S12-{1,2}-*.json`.

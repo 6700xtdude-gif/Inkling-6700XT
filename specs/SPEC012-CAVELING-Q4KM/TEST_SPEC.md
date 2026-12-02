@@ -64,3 +64,22 @@ uv run python colab/run_spec003_gates.py --base-url http://127.0.0.1:8080 --labe
 ## Result log (append-only)
 
 _(OpenCode appends observed preflight, pretest, and cell results below.)_
+
+### [OPENCODE @ 2026-12-02 15:20] — PRETEST + 2-CELL SHOOTOUT COMPLETE (all `observed`)
+
+**Preflight (§2):** SHA-256 re-verified 3/3 exact (Q4_K_M `AAB63D16…87CD254` @ `18,398,579,616 B`, dspark `A042EF0A…82EA87`, `llama-server.exe` `DDCDAEF9…529BB93`); lane clear; baseline sweep 0.
+
+**PRETEST-S12: PASS at `-ub 128`.** Drafter loads clean (`has_markov_context=true`), `/health` 200, 16-tok sanity @ `23.37 t/s` (10/10 accept), **`11.068 GiB` dedicated** → under the `11.5 GiB` gate; `-ub 96` contingency NOT needed. Clean stop, sweep 0.
+
+| Cell | DSpark | Score | Mean t/s | Wall | Peak VRAM | Accept | Fails |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S12-1-q4km-nodraft | none | **16/20** | 20.79 | 319.2 s | 10.204 GiB | — | `06/09/13/18` |
+| S12-2-q4km-dspark2 | n-max 2 | **16/20** | **25.08** | 292.2 s | 11.075 GiB | 58.9% (3,660/6,216) | `06/09/12/18` |
+
+**H1 REJECTED on the quality criterion — H0 stands, but narrowly.** S12-2 beats V2-5's speed (`25.08` vs `23.11 t/s`, +8.5%) and holds VRAM (`11.075` ≤ `11.5 GiB`, the tightest of the series, growth `0.009`), but scores **one gate short** of the `17/20` bar (marginal fails: S12-1 `G2-13`, S12-2 `G2-12` — DSpark fail-set shuffle observed all day; `06/09/18` persistent). **V2-5 remains Quality Champion; S11-3 remains Speed Pick; Q4_K_M + DSpark is the best zero-CU middleweight** (stock GGUF, no forge, `16/20 @ 25.08 t/s`, `292.2 s`).
+
+Findings: (a) outer-expert precision dose-dependence confirmed a third time — NVFP4 outer `17/20`, K-quant outer `16/20`, QAD-healed Q2 outer `12–15/20`; (b) `Q4_K_M` nodraft decode `20.79 t/s` = **+7% over NVFP4** (`19.44`) — the NVFP4 Vulkan tax is real but small vs the forge's `Q4_0` +25%; (c) DSpark lift on Q4_K_M `+20.6%` at `58.9%` accept ≈ its NVFP4 behavior (`+18.9%`, `60.2%`) — the drafter only loves the forge builds (`79.1%`); (d) VRAM headroom only `0.43 GiB` — fine for a benchmark, tight for a shared-desktop daily driver.
+
+**Watch integrity:** strictly serial, clean stops, §4 sweeps after every cell — **all 0 faults**, no mid-battery exits, zero ops deviations, watch window `15:03–15:17`, `GPU_LANE_CLEAR` at `15:17:57`. Disclosure: serve logs carry the `serve_spec010_` filename prefix (sealed launcher reused verbatim, flags byte-identical; no new scripts written).
+
+**Raw:** `reports/spec003_gates_SPEC012-S12-{1,2}-*.json`, `reports/gates_console_SPEC012-S12-*.log`, `reports/serve_spec010_{PRETEST-S12,S12-1,S12-2}_20261202_*.log`. **Full report:** `reports/SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md`. No README edits, no commits — verdict held for 6700XT.

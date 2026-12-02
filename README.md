@@ -4,10 +4,10 @@
 
 <img align="right" width="185" src="assets/sticker_caveling_starburst.jpg" alt="NOW TESTING CAVELING" />
 
-> **Live Bench Update (Dec 2, 2026 — `llama.cpp b12917` + DSpark + `SPEC011` Forge Receipts):**
-> - **Quality Champion (`0 CU`, `V2-5`):** [**Caveling-2-Mini**](https://huggingface.co/caveman-so/caveling-2-mini) (`NVFP4`, `-ot` outer DDR4, `-ub 128`, 32K `q4_0` KV) + the `0.40 GB` **DSpark** draft head (`--spec-type draft-dspark --spec-draft-n-max 2`) on **`llama.cpp b12917`** holds **`17/20 @ 23.11 tok/s`** in **`10.39 GiB` VRAM** (`291 s` total wall, `60.2%` accept)—**+3 tasks passed, +34% faster decode, and >3× faster end-to-end** than the old `b12615` anchor ([Morning Brief](reports/SPEC010_V2_MORNING_BRIEF_2026-12-02.md), [V2-5 JSON](reports/spec003_gates_SPEC010-V2-5-caveling-dspark2.json)).
-> - **Speed Pick (`SPEC011` Full 40-Step Forge, `S11-3`):** Forging Caveling into our `11.11 GiB` `Q4G32/Q2G32` (`Q8_0` attn) layout + DSpark jumped decode to **`31.01 tok/s`** (`289.4 s` wall, **`9.11 GiB` VRAM**, `70.7%` accept; `BF16Attn` hit `31.21 tok/s` @ `79.1%` accept) at **`15/20`**—confirming that 2-bit outer experts cost 2 gates even after `-54.5%` QAD healing ([SPEC011 Report](reports/SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md), [S11-3 JSON](reports/spec003_gates_SPEC011-S11-3-q8attn-dspark2.json)).
-> - **Up Next (`SPEC012`, `0 CU`):** Testing Caveman's `Caveling-2-Mini-Q4_K_M.gguf` + DSpark `n-max 2` (zero 2-bit outer experts AND zero `NVFP4` speed tax) to see if it combines **`17/20` quality with `~28–31 tok/s` speed** ([SPEC012](specs/SPEC012-CAVELING-Q4KM/TEST_SPEC.md)).
+> **Final Bench Update (Dec 2, 2026 — `llama.cpp b12917` + DSpark + `SPEC010–SPEC012` Sealed):**
+> - **Quality Champion (`0 CU`, `V2-5`):** [**Caveling-2-Mini**](https://huggingface.co/caveman-so/caveling-2-mini) (`NVFP4`, `-ot` outer DDR4, `-ub 128`, 32K `q4_0` KV) + the `0.40 GB` **DSpark** draft head (`--spec-type draft-dspark --spec-draft-n-max 2`) on **`llama.cpp b12917`** holds **`17/20 @ 23.11 tok/s`** in **`10.39 GiB` VRAM** (`291.1 s` total wall, `60.2%` accept, **`0/20` thinking loops**)—**+3 tasks passed, +35% faster decode, and >3× faster end-to-end** than the old `b12615` anchor ([Morning Brief](reports/SPEC010_V2_MORNING_BRIEF_2026-12-02.md), [V2-5 JSON](reports/spec003_gates_SPEC010-V2-5-caveling-dspark2.json)).
+> - **Zero-Forge Middleweight (`0 CU`, `S12-2`):** Stock `Caveling-2-Mini-Q4_K_M.gguf` + DSpark `n-max 2` hits **`16/20 @ 25.08 tok/s`** (`292.2 s` wall, `11.08 GiB` VRAM, `58.9%` accept, **`0/20` thinking loops**)—beating `NVFP4`'s speed by +8.5% and missing `17/20` by a single omitted ```` ```diff ```` fence ([SPEC012 Report](reports/SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md), [S12-2 JSON](reports/spec003_gates_SPEC012-S12-2-q4km-dspark2.json)).
+> - **Speed Pick (`11.22 CU`, `S11-3`):** Forging Caveling into our `11.11 GiB` `Q4G32/Q2G32` (`Q8_0` attn) layout + DSpark jumped decode to **`31.01 tok/s`** (`289.4 s` wall, **`9.11 GiB` VRAM**, `70.7%` accept) at **`15/20`**—confirming across three quant tiers that outer-expert precision in DDR4 is the quality lever ([SPEC011 Report](reports/SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md), [S11-3 JSON](reports/spec003_gates_SPEC011-S11-3-q8attn-dspark2.json)).
 
 **A plain-English field guide—with full lab receipts—for running Thinking Machines Lab's 26.5B looped MoE model on a 2021 mid-range gaming GPU using standard `llama.cpp` on Windows 11.**
 
@@ -188,7 +188,16 @@ Three back-to-back Windows PowerShell tasks in one continuous session ([`SMOKE_T
 | **`UD-Q3_K_XL`** | `9,586–9,593 MB` | `27.60s` *(cold)* | `65.82s` | `92.61s` | `10,156 / 32K` | `14.92–15.17 t/s` | **3/3 PASS** |
 | **`UD-Q4_K_XL`** | `10,187–10,199 MB` | `27.49s` *(swap)* | `143.63s` | `124.86s` | `7,964 / 32K` | `13.90–14.40 t/s` | **3/3 PASS** |
 
-### Hybrid Finalists (20-Prompt Seed-6700 Battery, 32K `q4_0` KV)
+### Caveling-2-Mini + DSpark Finalists (`llama.cpp b12917`, 20-Prompt Seed-6700 Battery, 32K `q4_0` KV)
+
+| Role | Build (`-ot` outer DDR4, `-ub 128`, DSpark `n-max 2`) | Peak VRAM | Decode Speed | Battery Wall | 20-Task Score | Loops (`fr=length`) | Report |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Quality Champion (`V2-5`)** | **Caveling `NVFP4`** (`0 CU`) | **`10.39 GiB`** | `23.11 t/s` | `291.1 s` | **`17/20`** | **`0/20`** | [`SPEC010_V2_MORNING_BRIEF_2026-12-02.md`](reports/SPEC010_V2_MORNING_BRIEF_2026-12-02.md) |
+| **Zero-Forge Middleweight (`S12-2`)** | **Caveling `Q4_K_M`** (`0 CU`) | `11.08 GiB` | `25.08 t/s` | `292.2 s` | **`16/20`** | **`0/20`** | [`SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md`](reports/SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md) |
+| **Speed Pick (`S11-3`)** | **Forged Caveling `Q8Attn` (`Q4G32/Q2G32`)** (`11.22 CU`) | **`9.11 GiB`** | **`31.01 t/s`** | **`289.4 s`** | **`15/20`** | `2/20` | [`SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md`](reports/SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md) |
+| *Old Inkling on `b12917` (`V2-2`)* | *Old Inkling `11.11 GiB` (`Q4G32/Q2G32`)* | `9.11 GiB` | `32.23 t/s` | `264.4 s` | `13/20` | `4/20` | [`SPEC010_V2_MORNING_BRIEF_2026-12-02.md`](reports/SPEC010_V2_MORNING_BRIEF_2026-12-02.md) |
+
+### Earlier Inkling-2-Mini Hybrid Finalists (`llama.cpp b12615`, 20-Prompt Seed-6700 Battery, 32K `q4_0` KV)
 
 | Build | Placement | Peak Dedicated VRAM | Decode Speed | 20-Task Score | Report |
 | :--- | :--- | :--- | :--- | :--- | :--- |
