@@ -4,7 +4,11 @@
 
 <img align="right" width="185" src="assets/sticker_caveling_starburst.jpg" alt="NOW TESTING CAVELING" />
 
-> **Live Bench Update (Dec 1, 2026):** First run on [**Caveling-2-Mini**](https://huggingface.co/caveman-so/caveling-2-mini) (`NVFP4`, `-ot` outer DDR4, `-ub 128`, 32K `q4_0` KV) just hit **`17/20`** on our sealed seed-`6700` suite—first build to beat the `14/20` anchor, curing 3 of 4 thinking-loop failures (`G2-04/15/19`) with zero new casualties at **`9.59 GiB`** peak VRAM and **`13.77 tok/s`** ([raw JSON](reports/spec003_gates_SPEC010-C1-caveling.json)). Custom `Q4G32/Q2G32` Caveling forge (`SPEC011`) up next to bring back `~17+ tok/s` speed.
+> **Live Bench Update (Dec 1, 2026 — Overnight `b12917` + DSpark Battery Running Now):**
+> - **Full 20-prompt battery (`b12615`):** [**Caveling-2-Mini**](https://huggingface.co/caveman-so/caveling-2-mini) (`NVFP4`, `-ot` outer DDR4, `-ub 128`, 32K `q4_0` KV) hit **`17/20`**—first build to beat the `14/20` anchor, curing 3 of 4 thinking-loop failures (`G2-04/15/19`) with zero new casualties at **`9.59 GiB`** VRAM and **`13.77 tok/s`** ([raw JSON](reports/spec003_gates_SPEC010-C1-caveling.json)).
+> - **Quick 2-prompt smoke preview on `llama.cpp b12917` + `0.40 GB` DSpark draft** *(32K `q4_0` KV, `-ot`, seed `6700`, [smoke JSON](reports/b12917_dspark_smoke_2026-12-01.json))* — full 6-cell 20-prompt overnight receipts incoming:
+>   - **Old Inkling (`11.11 GiB` Q4G32/Q2G32):** `b12917` alone **`26.66 tok/s`** (`+55%` vs `b12615`) → **`34.72 tok/s`** with DSpark `n-max 2` (`78.2%` accept, **`2.02×`**, `9.43 GiB` VRAM; peak **`38.86 tok/s`** at `n-max 4`).
+>   - **Caveling-2-Mini (`NVFP4`):** `b12917` alone **`19.54 tok/s`** (`+42%` vs `b12615`) → **`23.59 tok/s`** with DSpark `n-max 2` (`63.9%` accept, `10.71 GiB` VRAM, 2/2 clean stop; peak **`27.62 tok/s`** at `n-max 4`).
 
 **A plain-English field guide—with full lab receipts—for running Thinking Machines Lab's 26.5B looped MoE model on a 2021 mid-range gaming GPU using standard `llama.cpp` on Windows 11.**
 

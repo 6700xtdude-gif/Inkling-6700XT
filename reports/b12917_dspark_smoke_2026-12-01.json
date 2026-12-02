@@ -1,0 +1,194 @@
+[
+  {
+    "name": "anchor_b12917_nodraft",
+    "status": "OK",
+    "load_s": 6.6,
+    "vram_peak_gib": 8.673,
+    "prompts": [
+      {
+        "p": 1,
+        "tps": 26.61,
+        "n": 512,
+        "wall": 21.15,
+        "fr": "length",
+        "draft_n": 0,
+        "draft_acc": 0,
+        "acc_pct": null,
+        "think_ch": 1152,
+        "ans_ch": 328
+      },
+      {
+        "p": 2,
+        "tps": 26.72,
+        "n": 512,
+        "wall": 19.65,
+        "fr": "length",
+        "draft_n": 0,
+        "draft_acc": 0,
+        "acc_pct": null,
+        "think_ch": 0,
+        "ans_ch": 705
+      }
+    ]
+  },
+  {
+    "name": "anchor_b12917_dspark2",
+    "status": "OK",
+    "load_s": 5.6,
+    "vram_peak_gib": 9.429,
+    "prompts": [
+      {
+        "p": 1,
+        "tps": 33.12,
+        "n": 512,
+        "wall": 16.44,
+        "fr": "length",
+        "draft_n": 416,
+        "draft_acc": 303,
+        "acc_pct": 72.8,
+        "think_ch": 1526,
+        "ans_ch": 0
+      },
+      {
+        "p": 2,
+        "tps": 36.32,
+        "n": 512,
+        "wall": 14.58,
+        "fr": "length",
+        "draft_n": 381,
+        "draft_acc": 320,
+        "acc_pct": 84.0,
+        "think_ch": 0,
+        "ans_ch": 1511
+      }
+    ]
+  },
+  {
+    "name": "anchor_b12917_dspark4",
+    "status": "OK",
+    "load_s": 4.6,
+    "vram_peak_gib": 9.436,
+    "prompts": [
+      {
+        "p": 1,
+        "tps": 30.6,
+        "n": 512,
+        "wall": 17.7,
+        "fr": "length",
+        "draft_n": 638,
+        "draft_acc": 351,
+        "acc_pct": 55.0,
+        "think_ch": 1561,
+        "ans_ch": 0
+      },
+      {
+        "p": 2,
+        "tps": 38.86,
+        "n": 512,
+        "wall": 13.66,
+        "fr": "length",
+        "draft_n": 511,
+        "draft_acc": 383,
+        "acc_pct": 75.0,
+        "think_ch": 0,
+        "ans_ch": 1515
+      }
+    ]
+  },
+  {
+    "name": "caveling_b12917_nodraft",
+    "status": "OK",
+    "load_s": 6.6,
+    "vram_peak_gib": 9.835,
+    "prompts": [
+      {
+        "p": 1,
+        "tps": 19.53,
+        "n": 376,
+        "wall": 21.1,
+        "fr": "stop",
+        "draft_n": 0,
+        "draft_acc": 0,
+        "acc_pct": null,
+        "think_ch": 834,
+        "ans_ch": 294
+      },
+      {
+        "p": 2,
+        "tps": 19.55,
+        "n": 388,
+        "wall": 20.38,
+        "fr": "stop",
+        "draft_n": 0,
+        "draft_acc": 0,
+        "acc_pct": null,
+        "think_ch": 1037,
+        "ans_ch": 146
+      }
+    ]
+  },
+  {
+    "name": "caveling_b12917_dspark2",
+    "status": "OK",
+    "load_s": 6.6,
+    "vram_peak_gib": 10.705,
+    "prompts": [
+      {
+        "p": 1,
+        "tps": 25.71,
+        "n": 374,
+        "wall": 15.8,
+        "fr": "stop",
+        "draft_n": 294,
+        "draft_acc": 226,
+        "acc_pct": 76.9,
+        "think_ch": 828,
+        "ans_ch": 294
+      },
+      {
+        "p": 2,
+        "tps": 21.48,
+        "n": 383,
+        "wall": 18.39,
+        "fr": "stop",
+        "draft_n": 370,
+        "draft_acc": 198,
+        "acc_pct": 53.5,
+        "think_ch": 1069,
+        "ans_ch": 190
+      }
+    ]
+  },
+  {
+    "name": "caveling_b12917_dspark4",
+    "status": "OK",
+    "load_s": 6.6,
+    "vram_peak_gib": 10.713,
+    "prompts": [
+      {
+        "p": 1,
+        "tps": 27.62,
+        "n": 412,
+        "wall": 16.17,
+        "fr": "stop",
+        "draft_n": 432,
+        "draft_acc": 303,
+        "acc_pct": 70.1,
+        "think_ch": 909,
+        "ans_ch": 294
+      },
+      {
+        "p": 2,
+        "tps": 18.05,
+        "n": 231,
+        "wall": 13.33,
+        "fr": "stop",
+        "draft_n": 384,
+        "draft_acc": 134,
+        "acc_pct": 34.9,
+        "think_ch": 555,
+        "ans_ch": 148
+      }
+    ]
+  }
+]
