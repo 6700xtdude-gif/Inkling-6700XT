@@ -2,6 +2,10 @@
 
 # Running Inkling 2 Mini on an AMD RX 6700 XT (12 GB VRAM)
 
+<img align="right" width="185" src="assets/sticker_caveling_starburst.jpg" alt="NOW TESTING CAVELING" />
+
+> **Live Bench Update (Dec 1, 2026):** Currently testing [**Caveling-2-Mini**](https://huggingface.co/caveman-so/caveling-2-mini) (Caveman's concise-reasoning fine-tune of Inkling-2-Mini) + the 3-layer **DSpark** speculative draft head (`--spec-type draft-dspark`) on this exact RX 6700 XT 32K suite. Benchmarks & receipts incoming.
+
 **A plain-English field guide—with full lab receipts—for running Thinking Machines Lab's 26.5B looped MoE model on a 2021 mid-range gaming GPU using standard `llama.cpp` on Windows 11.**
 
 If you own a **12 GB AMD Radeon RX 6700 XT** (`gfx1031` / RDNA 2) and just realized it might actually run serious local AI—not just tiny toy chatbots—this repo is built for you. And if you review local AI hardware on YouTube or test builds yourself, every single number on this page has reproducible commands, locked random seeds, and raw JSON logs in [`reports/`](reports/) and [`specs/`](specs/).
