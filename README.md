@@ -4,7 +4,7 @@
 
 <img align="right" width="185" src="assets/sticker_caveling_starburst.jpg" alt="NOW TESTING CAVELING" />
 
-> **Live Bench Update (Dec 1, 2026):** Currently testing [**Caveling-2-Mini**](https://huggingface.co/caveman-so/caveling-2-mini) (Caveman's concise-reasoning fine-tune of Inkling-2-Mini) + the 3-layer **DSpark** speculative draft head (`--spec-type draft-dspark`) on this exact RX 6700 XT 32K suite. Benchmarks & receipts incoming.
+> **Live Bench Update (Dec 1, 2026):** First run on [**Caveling-2-Mini**](https://huggingface.co/caveman-so/caveling-2-mini) (`NVFP4`, `-ot` outer DDR4, `-ub 128`, 32K `q4_0` KV) just hit **`17/20`** on our sealed seed-`6700` suite—first build to beat the `14/20` anchor, curing 3 of 4 thinking-loop failures (`G2-04/15/19`) with zero new casualties at **`9.59 GiB`** peak VRAM and **`13.77 tok/s`** ([raw JSON](reports/spec003_gates_SPEC010-C1-caveling.json)). Custom `Q4G32/Q2G32` Caveling forge (`SPEC011`) up next to bring back `~17+ tok/s` speed.
 
 **A plain-English field guide—with full lab receipts—for running Thinking Machines Lab's 26.5B looped MoE model on a 2021 mid-range gaming GPU using standard `llama.cpp` on Windows 11.**
 
