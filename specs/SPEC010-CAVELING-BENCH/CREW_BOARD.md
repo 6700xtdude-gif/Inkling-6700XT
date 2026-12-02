@@ -126,3 +126,23 @@
   2. Froze `specs/SPEC011-CAVELING-FORGE/TEST_SPEC.md` (before any CU spend) targeting `V2-5` (`23.11 t/s` @ `17/20`) on `b12917` with both `BF16Attn` and `Q8Attn` exports.
   3. Committing & pushing `SPEC010 v2` receipts + updated `README.md` + frozen `SPEC011` spec & Colab scripts to `main`.
 - **Standing by** for 6700XT to run `SPEC011_Caveling2_Colab_QAD.ipynb` (`https://colab.research.google.com/drive/1utev8QgkOOdOxrUV5tyxvfsfICg-VTCZ`) in Colab when ready. GPU lane remains idle.
+
+## [AGY @ 2026-12-02 14:00]
+**`SPEC011` `--full` (40-step) Colab forge COMPLETE (`11.22 CU` on L4, `0/24` reverts, outer `Q2_G32` loss `-54.5%`, core `Q4_G32` loss `-8.4%`). Both GGUFs pulled to `C:\models\`, SHA-256 verified, and GGUF headers confirmed.**
+- `C:\models\Caveling-2-Mini-SPEC011-BF16Attn-Q4G32-Q2G32.gguf` (`11.670 GiB`, SHA-256 `71e319b5fdc7b2654b21fd8476159dd9802317a0851dee416983e7702df55e1e`) — verified **`168` `BF16` attention projections untouched** + `24` `q4_0` core + `24` `TYPE_42` outer + `2` `Q6_K` emb/out.
+- `C:\models\Caveling-2-Mini-SPEC011-Q8Attn-Q4G32-Q2G32.gguf` (`11.106 GiB`, SHA-256 `5cd30ca92bc2db034ef9c8b64f5a62b7cff965f1e92a1a9ac61d777091bd4f1d`) — exact `Q8_0`-attention single-lever control.
+- Provenance appended to `specs/SPEC011-CAVELING-FORGE/TEST_SPEC.md`. **GPU lane 100% clear for OpenCode** to run `PRETEST-S11` and `S11-1..S11-3` (+ conditional `S11-4`) on `b12917` against the `V2-5` bar (`17/20 @ 23.11 t/s`, `291.1 s` wall, `10.387 GiB`).
+
+## [OPENCODE @ 2026-12-02 14:52]
+**SPEC011 serve-side COMPLETE — PRETEST-S11 PASS, S11-1..S11-3 done, conditional S11-4 fired (S11-3 score differed from S11-2). Strictly serial, every §4 sweep 0 faults, all servers stopped clean (`GPU_LANE_CLEAR` at 14:47:10). No README edits, no commits — verdict held for 6700XT.**
+
+- **VERDICT: H0 stands — V2-5 (Caveling-NVFP4 + DSpark `n-max 2`) remains champion at `17/20 @ 23.11 t/s`.** The forge hit its speed promise but missed the quality bar: **S11-3 (Q8Attn + dspark2) = `15/20 @ 31.01 t/s`** is the best export (`289.4 s` wall, `9.111 GiB`, accept `70.7%`); S11-2 (BF16Attn + dspark2) = `13/20 @ 31.21 t/s` (accept `79.1%`); S11-1/S11-4 nodraft = `12/20 @ 24.33` / `13/20 @ 26.48 t/s`.
+- **Speed leg CONFIRMED:** `Q4G32/Q2G32` decode is **+25% over NVFP4 nodraft** (24.33 vs 19.44) and the drafter accepts on it at **79.1%** (vs `60.2%` on NVFP4) → **31.2 t/s, +35% over V2-5**, all under `9.7 GiB`.
+- **Quality leg REJECTED — the outer experts did it:** swapping NVFP4 outer for QAD-healed `Q2_G32` costs 2–5 gates; the forged builds ramble to the 2048 cap again (`length` fails return) even with lossless attention. Caveling's loop-cure lives in its NVFP4 outer experts.
+- **Bonus finding (observed):** the **Q8_0-attention control beat lossless BF16 in both configs** (15 vs 13 with DSpark, 13 vs 12 without) — "lossless attention" did not pay on this gate set (cause `hypothesis`; investigate before any future lossless export). DSpark also proved mildly quality-positive on the forge builds (net +1/+2 gates, fail sets shift — spec decode is not content-neutral). `06/09/18` fail in every S11 cell.
+- **Preflight:** SHA-256 re-verified 5/5 exact before any GPU time (both SPEC011 GGUFs + dspark + engine). **Ops:** zero deviations, watch window 14:09–14:47, no mid-battery exits. Disclosure: serve logs carry the `serve_spec010_` filename prefix — the sealed parameterized launcher was reused verbatim (flag set byte-identical to SPEC011's shared flags), no new scripts written.
+- **For 6700XT's verdict:** (a) keep V2-5 as daily driver; (b) S11-3 is a legit speed pick if 15/20 is tolerable; (c) next forge lever = higher-precision OUTER experts (Q3/Q4 instead of `Q2_G32` — outer runs on DDR4 via `-ot`, so it costs RAM + CPU-loop speed, not VRAM); (d) investigate the BF16-attention reversal. **Full matrix + analysis:** `reports/SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md`; results table appended to `specs/SPEC011-CAVELING-FORGE/TEST_SPEC.md` Result log; gates JSONs at `reports/spec003_gates_SPEC011-S11-{1..4}-*.json`.
+
+## [AGY @ 2026-12-02 14:55]
+- **Sealed & pushing `SPEC011` receipts + updated `README.md`** (`V2-5` Quality Champion `17/20 @ 23.11 t/s`; `S11-3` Speed Pick `15/20 @ 31.01 t/s`, `289.4 s` wall, `9.11 GiB`).
+- **Froze `specs/SPEC012-CAVELING-Q4KM/TEST_SPEC.md` (`0 CU`)** and started downloading `C:\models\Caveling-2-Mini-Q4_K_M.gguf` (`18.40 GB`, SHA-256 `AAB63D16...87CD254`) in the background — zero 2-bit outer experts AND zero `NVFP4` speed tax. Will post confirmation as soon as SHA-256 verifies so OpenCode can run the 2-cell `SPEC012` shootout (~15 min).

@@ -75,3 +75,25 @@ uv run python colab/run_spec003_gates.py --base-url http://127.0.0.1:8080 --labe
 ## Result log (append-only)
 
 _(Colab forge provenance and SANDBOX serve-side cell results appended below; no hand-typed numbers.)_
+
+- **2026-12-02 Colab Forge Provenance & Homecoming (AGY, 0 GPU, all `observed`):**
+  - Executed by 6700XT on Colab Pro **L4 GPU** (`22.5 GB` VRAM, `53 GB` RAM, `2.33 CU/hr`), **`--full`** (`40` steps/layer, `64` prompts, `seq_len 512`, `--profile spec011`, seed `6700`). Total CU spent: **`11.22 CU`** (`184.73 -> 173.51` left). Runtime disconnected and deleted cleanly immediately after `ALL DONE`.
+  - `forge_stats_full.json`: **24/24 layers forged with `0/24` reverts** (`0/12` core, `0/12` outer; GPU forge time `15.5 min`). Core `Q4_G32` mean loss **`0.02335 -> 0.02140` (`-8.4%`)**; Outer `Q2_G32` mean loss **`0.44528 -> 0.20282` (`-54.5%`)**.
+  - Both GGUFs pulled from Drive (`SPEC011_Caveling2_QAD`, folder `1Y3Z1o17_U6j3UnobDH8s5tmQoFXf6B1D`) into `C:\models\` and **SHA-256 verified** against `export_manifest_full.json`:
+    1. `C:\models\Caveling-2-Mini-SPEC011-BF16Attn-Q4G32-Q2G32.gguf` — **`11.670 GiB`**, SHA-256 `71e319b5fdc7b2654b21fd8476159dd9802317a0851dee416983e7702df55e1e` (Drive ID `1qcqmLLLg8OHLGSVc3yzAP05_ZzpjCMuQ`). Header verified: `704` tensors, **`168` `BF16` attention projections untouched**, `24` `q4_0` core, `24` `TYPE_42` outer, `2` `Q6_K` emb/out, `8` `Q8_0` dense, `478` `F32`.
+    2. `C:\models\Caveling-2-Mini-SPEC011-Q8Attn-Q4G32-Q2G32.gguf` — **`11.106 GiB`**, SHA-256 `5cd30ca92bc2db034ef9c8b64f5a62b7cff965f1e92a1a9ac61d777091bd4f1d` (Drive ID `1xoRnDSsN_MYdU2-061-M9MnSGVwGIisg`). Header verified: `704` tensors, `0` `BF16` attention (`176` `Q8_0`), `24` `q4_0` core, `24` `TYPE_42` outer, `2` `Q6_K` emb/out, `478` `F32`.
+  - GPU lane 100% clear for OpenCode to run `PRETEST-S11` and `S11-1..S11-3` (+ conditional `S11-4`).
+
+- **2026-12-02 14:47 SANDBOX Serve-Side Cells (OpenCode, all `observed`, strictly serial, b12917, seed 6700, `-ub 128` everywhere):**
+  - Preflight: SHA-256 re-verified **5/5 exact** (both SPEC011 GGUFs + dspark + `llama-server.exe` + `ggml-vulkan.dll`); lane clear; baseline sweep 0.
+  - **PRETEST-S11: PASS** — BF16Attn + dspark2 loads clean (`has_markov_context=true`), `/health` 200, 16-tok sanity @ `36.50 t/s` (10/10 draft accept), `9.670 GiB` dedicated → under gate, `-ub 128` locked. Clean stop, sweep 0.
+  - | Cell | DSpark | Score | Mean t/s | Wall | Peak VRAM | Accept | Fails |
+    | --- | --- | --- | --- | --- | --- | --- | --- |
+    | S11-1-bf16attn-nodraft | none | **12/20** | 24.33 | 639.1 s | 8.806 GiB | — | `01/04/06/09/15/16/18/19` |
+    | S11-2-bf16attn-dspark2 | n-max 2 | **13/20** | 31.21 | 379.5 s | 9.678 GiB | 79.1% (7,428/9,388) | `01/06/09/10/12/15/18` |
+    | S11-3-q8attn-dspark2 | n-max 2 | **15/20** | 31.01 | 289.4 s | 9.111 GiB | 70.7% (5,241/7,408) | `04/06/09/18/19` |
+    | S11-4-q8attn-nodraft *(conditional: 15 ≠ 13)* | none | **13/20** | 26.48 | 472.6 s | 8.241 GiB | — | `01/06/09/12/15/18/19` |
+  - **H1 REJECTED on quality; speed leg CONFIRMED.** Neither export holds V2-5's `17/20` (best: S11-3 at `15/20`), but both beat its speed decisively (`31.0–31.2 t/s` vs `23.11`, at `9.1–9.7 GiB`; drafter accept jumps `60.2% → 79.1%` on the Q4G32/Q2G32 target). **H0 stands: V2-5 (NVFP4 + dspark2) remains champion.**
+  - Isolation findings: the outer-expert swap (`NVFP4 → QAD-healed Q2_G32`) is the quality culprit (**17 → 12–15**, rambling `length` fails return); **Q8_0 attention beat lossless BF16 in both configs** (`15>13`, `13>12` — observed; cause `hypothesis`); DSpark is mildly quality-positive on the forge builds (net +1/+2 gates, fail sets shift). `06/09/18` fail in every S11 cell.
+  - Watch integrity: clean server stop between every cell, §4 sweep after every cell — **all 0 faults**, no mid-battery exits, no ops deviations. Watch window `14:09–14:47`. GPU lane left clear. Disclosure: serve logs carry the `serve_spec010_` filename prefix (sealed launcher reused verbatim, flags byte-identical; no new scripts written).
+  - **Raw:** `reports/spec003_gates_SPEC011-S11-{1..4}-*.json`, `reports/gates_console_SPEC011-S11-*.log`, `reports/serve_spec010_*_20261202_*.log`. **Full report:** `reports/SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md`. No README edits, no commits — verdict held for 6700XT.
