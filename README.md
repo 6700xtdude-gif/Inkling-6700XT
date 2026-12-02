@@ -2,12 +2,12 @@
 
 # Running Inkling 2 Mini on an AMD RX 6700 XT (12 GB VRAM)
 
-<img align="right" width="185" src="assets/sticker_caveling_starburst.jpg" alt="NOW TESTING CAVELING" />
+<img align="right" width="185" src="assets/sticker_approved_6700xt.jpg" alt="APPROVED BY 6700 XT" />
 
 > **3-Gate Validated Daily Driver (Dec 2, 2026 — `llama.cpp b12917` + DSpark + Live `pi` Verified):**
 > - **Validated Daily Driver (`0 CU`, `V2-5` — ALL 3 GATES GREEN):** [**Caveling-2-Mini**](https://huggingface.co/caveman-so/caveling-2-mini) (`Caveling-2-Mini-NVFP4` + `dspark n-max 2`, `b12917`, 32K `q4_0` KV, loop-pinned `-ot`, `-ub 128`, `reasoning-effort = low`).
 >   - **Gate 1 (20-Prompt Battery):** **`17/20 @ 23.11 tok/s`** in **`10.39 GiB` VRAM** (`291.1 s` wall, `60.2%` accept, **`0/20` thinking loops**) — **+3 tasks passed, +35% faster decode, and >3× faster end-to-end** than the old `b12615` anchor ([Morning Brief](reports/SPEC010_V2_MORNING_BRIEF_2026-12-02.md), [V2-5 JSON](reports/spec003_gates_SPEC010-V2-5-caveling-dspark2.json)).
->   - **Gate 2 (Live Router Pre-Flight):** `llama.exe serve --models-preset` honors every `spec-draft-*` INI key live (`has_markov_context=true`, `63.0%` accept on smoke, **`10.38 GiB` peak VRAM**, `reasoning-effort = low` forwarded, `0` driver faults).
+>   - **Gate 2 (Live Router Pre-Flight + Live `low`-Effort Battery):** `llama.exe serve --models-preset` honors every `spec-draft-*` INI key live (`has_markov_context=true`, `63.0%` smoke accept, **`10.38 GiB` peak VRAM**, `reasoning-effort = low` forwarded, `0` driver faults). Running the 20-prompt battery at real `pi` `low`-effort settings pushed **`NVFP4` to `18/20` (`186.6 s`, `-36%` wall, `0/20` loops)** and **`Q4_K_M` to `17/20` (`159.4 s`, `-45%` wall)** ([Rail-Check Report](reports/SELF_GUIDED_RAIL_CHECK_2026-12-02.md)).
 >   - **Gate 3 (Human `pi --thinking low` Test):** **PASSED** live against the warm router — 6700XT's verdict: *"by far the best local model I have tried to date."*
 > - **Zero-Forge Middleweight (`0 CU`, `S12-2`):** Stock `Caveling-2-Mini-Q4_K_M.gguf` + DSpark `n-max 2` hits **`16/20 @ 25.08 tok/s`** (`292.2 s` wall, `11.08 GiB` VRAM, `58.9%` accept, **`0/20` thinking loops**) ([SPEC012 Report](reports/SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md), [S12-2 JSON](reports/spec003_gates_SPEC012-S12-2-q4km-dspark2.json)).
 > - **Speed Pick (`11.22 CU`, `S11-3`):** Forged `11.11 GiB` `Q4G32/Q2G32` (`Q8_0` attn) + DSpark hits **`31.01 tok/s`** (`289.4 s` wall, **`9.11 GiB` VRAM**, `70.7%` accept) at **`15/20`** ([SPEC011 Report](reports/SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md), [S11-3 JSON](reports/spec003_gates_SPEC011-S11-3-q8attn-dspark2.json)).

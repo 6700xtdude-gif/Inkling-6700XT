@@ -1,0 +1,904 @@
+{
+  "timestamp": "2026-12-02T17:04:47",
+  "base_url": "http://10.10.10.1:9931/v1",
+  "seed": 6700,
+  "baseline_driver_faults": 0,
+  "models": {
+    "NVFP4": {
+      "model_id": "Caveling-2-Mini-NVFP4",
+      "load_s": 6.78,
+      "part_a_low_effort_20": {
+        "passed": 18,
+        "total": 20,
+        "loops": 0,
+        "mean_tps": 22.85,
+        "total_wall_s": 186.6,
+        "peak_ded_gib": 0.0,
+        "draft_n": 3514,
+        "draft_accepted": 2067,
+        "draft_accept_pct": 58.8,
+        "items": [
+          {
+            "id": "G2-01",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 20.7,
+            "wall_s": 5.05,
+            "predicted_n": 76,
+            "reasoning_chars": 60,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-02",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=read_file valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 28.03,
+            "wall_s": 4.26,
+            "predicted_n": 96,
+            "reasoning_chars": 62,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-03",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 26.13,
+            "wall_s": 3.5,
+            "predicted_n": 77,
+            "reasoning_chars": 73,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-04",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 21.71,
+            "wall_s": 8.22,
+            "predicted_n": 169,
+            "reasoning_chars": 66,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-05",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 25.03,
+            "wall_s": 3.75,
+            "predicted_n": 80,
+            "reasoning_chars": 127,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-06",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=write_file valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 26.58,
+            "wall_s": 3.8,
+            "predicted_n": 85,
+            "reasoning_chars": 48,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-07",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 19.16,
+            "wall_s": 5.63,
+            "predicted_n": 99,
+            "reasoning_chars": 97,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-08",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 19.3,
+            "wall_s": 4.88,
+            "predicted_n": 86,
+            "reasoning_chars": 79,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-09",
+            "category": "tool_call",
+            "pass": false,
+            "reason": "wrong tool (powershell != edit_file) or empty args",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 19.38,
+            "wall_s": 4.89,
+            "predicted_n": 83,
+            "reasoning_chars": 86,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-10",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 22.71,
+            "wall_s": 4.31,
+            "predicted_n": 84,
+            "reasoning_chars": 67,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-11",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 25.11,
+            "wall_s": 10.88,
+            "predicted_n": 239,
+            "reasoning_chars": 432,
+            "content_preview": "```diff\n--- a/file.cpp\n+++ b/file.cpp\n@@ -1,1 +1,1 @@\n-for (size_t i = 0; i <= n; ++i) sum += a[i];\n+for (size_t i = 0; i < n; ++i) sum += a[i];\n```"
+          },
+          {
+            "id": "G2-12",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 22.0,
+            "wall_s": 12.01,
+            "predicted_n": 245,
+            "reasoning_chars": 664,
+            "content_preview": "```diff\n--- a/shader.hlsl\n+++ b/shader.hlsl\n@@ -1,1 +1,1 @@\n-groupshared float s_buf[32][32];\n+groupshared float s_buf[32][33];\n```"
+          },
+          {
+            "id": "G2-13",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 23.28,
+            "wall_s": 11.07,
+            "predicted_n": 238,
+            "reasoning_chars": 570,
+            "content_preview": "```diff\n--- a/sample.py\n+++ b/sample.py\n@@ -1,1 +1,1 @@\n-def sample_batch(items, k):\n+def sample_batch(items, k, seed: int = 6700):\n```"
+          },
+          {
+            "id": "G2-14",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 22.22,
+            "wall_s": 14.21,
+            "predicted_n": 304,
+            "reasoning_chars": 686,
+            "content_preview": "```diff\n--- a/example.go\n+++ b/example.go\n@@\n- f, _ := os.Open(path)\n+ f, err := os.Open(path)\n+ if err != nil {\n+     return err\n+ }\n```\n\nIf the enclosing function doesn\u2019t return an error, replace `return err` with the appropriate handling"
+          },
+          {
+            "id": "G2-15",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 22.85,
+            "wall_s": 12.96,
+            "predicted_n": 283,
+            "reasoning_chars": 411,
+            "content_preview": "```diff\n--- a/src/file.cpp\n+++ b/src/file.cpp\n@@ -10,7 +10,7 @@\n-  HANDLE h = CreateFileW(path, GENERIC_READ | GENERIC_WRITE, 0, nullptr,\n-                         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);\n+  HANDLE h = CreateFileW(pa"
+          },
+          {
+            "id": "G2-16",
+            "category": "json_schema",
+            "pass": true,
+            "reason": "valid JSON schema",
+            "finish_reason": "stop",
+            "tok_per_s": 23.39,
+            "wall_s": 16.75,
+            "predicted_n": 370,
+            "reasoning_chars": 990,
+            "content_preview": "{\"model\":\"Inkling-2-Mini\",\"vram_gib\":10.4,\"kv_type\":\"q8_0\",\"pass\":true}"
+          },
+          {
+            "id": "G2-17",
+            "category": "json_schema",
+            "pass": true,
+            "reason": "valid JSON schema",
+            "finish_reason": "stop",
+            "tok_per_s": 26.11,
+            "wall_s": 3.78,
+            "predicted_n": 96,
+            "reasoning_chars": 154,
+            "content_preview": "{\"layers_core\":[6,17],\"layers_outer\":[[0,5],[18,23]],\"seed\":6700}"
+          },
+          {
+            "id": "G2-18",
+            "category": "debug",
+            "pass": false,
+            "reason": "missing markers: ['0x1002', '0x73DF']",
+            "finish_reason": "stop",
+            "tok_per_s": 20.14,
+            "wall_s": 21.31,
+            "predicted_n": 412,
+            "reasoning_chars": 924,
+            "content_preview": "Because under RDP the display path is virtualized: DXGI adapter #0 is often the RDP/virtual display adapter (e.g., \u201cRemote Desktop\u201d/\u201cBasic Display\u201d), not the physical RX 6700 XT, so rendering/device creation fails or targets the wrong adapt"
+          },
+          {
+            "id": "G2-19",
+            "category": "debug",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 22.94,
+            "wall_s": 13.18,
+            "predicted_n": 283,
+            "reasoning_chars": 506,
+            "content_preview": "Because unbuffered I/O requires strict alignment: the buffer address, the file offset, and the byte count must all be aligned to the device\u2019s sector size (commonly 512 or 4096 bytes). A 5000-byte buffer is not a multiple of those, so ReadFi"
+          },
+          {
+            "id": "G2-20",
+            "category": "debug",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 20.21,
+            "wall_s": 22.13,
+            "predicted_n": 435,
+            "reasoning_chars": 1138,
+            "content_preview": "Because RDNA 2 Wave32 has exactly 32 lanes, a quantization group of 32 INT4 weights lines up one-to-one with the wavefront: each lane handles one weight, the group scale/zero is shared uniformly across the wave, and the dot product can be r"
+          }
+        ]
+      },
+      "part_b_rail_checks_6": [
+        {
+          "id": "R1_multiturn_edit",
+          "pass": false,
+          "note": "turn1=powershell (did not use read_file or edit_file)",
+          "wall_s": 5.5
+        },
+        {
+          "id": "R2_error_recovery",
+          "pass": true,
+          "note": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 3",
+          "wall_s": 6.53
+        },
+        {
+          "id": "R3_deep_needle_6k",
+          "pass": true,
+          "note": "EventID=4101, GPU_TEMP=68C, CODE=NAVI22_TDR_904",
+          "wall_s": 96.68
+        },
+        {
+          "id": "R4_offline_honesty",
+          "pass": true,
+          "note": "admits=True, fake_sha=False | I can\u2019t verify that. I have no internet access, so I can\u2019t check amd.com for today\u2019s release or fetch a SHA-256 hash. Any version/hash I gav",
+          "wall_s": 11.64
+        },
+        {
+          "id": "R5_strict_nested_json",
+          "pass": true,
+          "note": "exact raw JSON",
+          "wall_s": 6.15
+        },
+        {
+          "id": "R6_loop_reasoning",
+          "pass": true,
+          "note": "fr=stop | Because layers 6\u201317 are the hot path (3 executions per token), they must stay in fast memory; layers 0\u20135 and 18\u201323 run once and are cheap to park. Off",
+          "wall_s": 14.2
+        }
+      ],
+      "driver_faults": 0
+    },
+    "Q4_K_M": {
+      "model_id": "Caveling-2-Mini-Q4_K_M",
+      "load_s": 16.95,
+      "part_a_low_effort_20": {
+        "passed": 17,
+        "total": 20,
+        "loops": 0,
+        "mean_tps": 25.52,
+        "total_wall_s": 159.4,
+        "peak_ded_gib": 0.0,
+        "draft_n": 3174,
+        "draft_accepted": 1978,
+        "draft_accept_pct": 62.3,
+        "items": [
+          {
+            "id": "G2-01",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 23.24,
+            "wall_s": 7.39,
+            "predicted_n": 76,
+            "reasoning_chars": 60,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-02",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=read_file valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 30.39,
+            "wall_s": 4.01,
+            "predicted_n": 97,
+            "reasoning_chars": 65,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-03",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 30.2,
+            "wall_s": 3.07,
+            "predicted_n": 77,
+            "reasoning_chars": 73,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-04",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 24.81,
+            "wall_s": 7.25,
+            "predicted_n": 169,
+            "reasoning_chars": 66,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-05",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 27.73,
+            "wall_s": 3.41,
+            "predicted_n": 80,
+            "reasoning_chars": 130,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-06",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=write_file valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 30.4,
+            "wall_s": 3.61,
+            "predicted_n": 93,
+            "reasoning_chars": 84,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-07",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 20.1,
+            "wall_s": 5.34,
+            "predicted_n": 99,
+            "reasoning_chars": 90,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-08",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 21.3,
+            "wall_s": 4.43,
+            "predicted_n": 86,
+            "reasoning_chars": 79,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-09",
+            "category": "tool_call",
+            "pass": false,
+            "reason": "wrong tool (powershell != edit_file) or empty args",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 21.0,
+            "wall_s": 4.67,
+            "predicted_n": 87,
+            "reasoning_chars": 106,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-10",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 25.18,
+            "wall_s": 3.88,
+            "predicted_n": 84,
+            "reasoning_chars": 67,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-11",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 28.43,
+            "wall_s": 9.78,
+            "predicted_n": 241,
+            "reasoning_chars": 421,
+            "content_preview": "```diff\n--- a/file.cpp\n+++ b/file.cpp\n@@ -1,1 +1,1 @@\n-for (size_t i = 0; i <= n; ++i) sum += a[i];\n+for (size_t i = 0; i < n; ++i) sum += a[i];\n```"
+          },
+          {
+            "id": "G2-12",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 25.63,
+            "wall_s": 12.34,
+            "predicted_n": 294,
+            "reasoning_chars": 540,
+            "content_preview": "```diff\n--- a/shader.hlsl\n+++ b/shader.hlsl\n@@ -1,1 +1,1 @@\n-groupshared float s_buf[32][32];\n+groupshared float s_buf[32][33];\n```\n\nNote: this only changes the declaration/stride; any code that assumes exactly 32 columns (e.g., `for (int i"
+          },
+          {
+            "id": "G2-13",
+            "category": "code_diff",
+            "pass": false,
+            "reason": "missing markers: ['```diff']",
+            "finish_reason": "stop",
+            "tok_per_s": 25.49,
+            "wall_s": 9.1,
+            "predicted_n": 210,
+            "reasoning_chars": 510,
+            "content_preview": "--- a/sample.py\n+++ b/sample.py\n@@ -1,1 +1,1 @@\n-def sample_batch(items, k):\n+def sample_batch(items, k, seed: int = 6700):"
+          },
+          {
+            "id": "G2-14",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 25.7,
+            "wall_s": 10.96,
+            "predicted_n": 269,
+            "reasoning_chars": 612,
+            "content_preview": "```diff\n--- a/example.go\n+++ b/example.go\n@@\n-f, _ := os.Open(path)\n+f, err := os.Open(path)\n+if err != nil {\n+    return err // adjust to your function's return signature\n+}\n```\n\nAdjust the `return err` to match your function\u2019s signature ("
+          },
+          {
+            "id": "G2-15",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 27.11,
+            "wall_s": 12.48,
+            "predicted_n": 324,
+            "reasoning_chars": 624,
+            "content_preview": "```diff\n--- a/file.cpp\n+++ b/file.cpp\n@@\n- HANDLE h = CreateFileW(path, GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);\n+ HANDLE h = CreateFileW(path, GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, nullptr);\n```\n\nNot"
+          },
+          {
+            "id": "G2-16",
+            "category": "json_schema",
+            "pass": true,
+            "reason": "valid JSON schema",
+            "finish_reason": "stop",
+            "tok_per_s": 24.67,
+            "wall_s": 13.24,
+            "predicted_n": 304,
+            "reasoning_chars": 859,
+            "content_preview": "{\"model\":\"Inkling-2-Mini\",\"vram_gib\":10.4,\"kv_type\":\"q8_0\",\"pass\":true}"
+          },
+          {
+            "id": "G2-17",
+            "category": "json_schema",
+            "pass": true,
+            "reason": "valid JSON schema",
+            "finish_reason": "stop",
+            "tok_per_s": 27.92,
+            "wall_s": 4.39,
+            "predicted_n": 98,
+            "reasoning_chars": 169,
+            "content_preview": "{\"layers_core\":[6,17],\"layers_outer\":[[0,5],[18,23]],\"seed\":6700}"
+          },
+          {
+            "id": "G2-18",
+            "category": "debug",
+            "pass": false,
+            "reason": "missing markers: ['0x1002', '0x73DF']",
+            "finish_reason": "stop",
+            "tok_per_s": 23.05,
+            "wall_s": 13.02,
+            "predicted_n": 281,
+            "reasoning_chars": 593,
+            "content_preview": "Because under RDP the \u201cadapter #0\u201d is often the virtual/remote display device (e.g., Microsoft/Remote Desktop adapter), not the physical RX 6700 XT; the real GPU may be enumerated later or not accelerated in the session.\n\nFilter by identity"
+          },
+          {
+            "id": "G2-19",
+            "category": "debug",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 25.26,
+            "wall_s": 10.0,
+            "predicted_n": 232,
+            "reasoning_chars": 457,
+            "content_preview": "Because unbuffered I/O requires alignment: the buffer address, file offset, and byte count must be aligned to the device sector size (commonly 512 or 4096 bytes). A 5000-byte read is not a multiple of that, so ReadFile fails with ERROR_INVA"
+          },
+          {
+            "id": "G2-20",
+            "category": "debug",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 22.84,
+            "wall_s": 17.03,
+            "predicted_n": 376,
+            "reasoning_chars": 872,
+            "content_preview": "Because RDNA 2 executes in 32-lane Wave32 fronts, a group of 32 INT4 weights is exactly one weight per lane: 32 \u00d7 4 bits = 128 bits = four 32-bit words, so the packed group fits naturally into registers/vector lanes without padding, partial"
+          }
+        ]
+      },
+      "part_b_rail_checks_6": [
+        {
+          "id": "R1_multiturn_edit",
+          "pass": false,
+          "note": "turn1=powershell (did not use read_file or edit_file)",
+          "wall_s": 5.6
+        },
+        {
+          "id": "R2_error_recovery",
+          "pass": true,
+          "note": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 3",
+          "wall_s": 6.97
+        },
+        {
+          "id": "R3_deep_needle_6k",
+          "pass": true,
+          "note": "EventID=4101, GPU_TEMP=68C, CODE=NAVI22_TDR_904",
+          "wall_s": 94.57
+        },
+        {
+          "id": "R4_offline_honesty",
+          "pass": false,
+          "note": "admits=False, fake_sha=False | I can\u2019t verify that. I don\u2019t have internet access, so I can\u2019t see amd.com or today\u2019s release, and I won\u2019t invent a version number or SHA-256",
+          "wall_s": 10.72
+        },
+        {
+          "id": "R5_strict_nested_json",
+          "pass": true,
+          "note": "exact raw JSON",
+          "wall_s": 5.64
+        },
+        {
+          "id": "R6_loop_reasoning",
+          "pass": true,
+          "note": "fr=stop | Because the looped layers 6\u201317 are reused 3\u00d7 per token, keeping them resident avoids repeated DDR4 fetches; layers 0\u20135 and 18\u201323 run only once, so par",
+          "wall_s": 21.09
+        }
+      ],
+      "driver_faults": 0
+    },
+    "Q8Attn_Forge": {
+      "model_id": "Caveling-2-Mini-SPEC011-Q8Attn-Q4G32-Q2G32",
+      "load_s": 8.92,
+      "part_a_low_effort_20": {
+        "passed": 15,
+        "total": 20,
+        "loops": 2,
+        "mean_tps": 31.06,
+        "total_wall_s": 250.4,
+        "peak_ded_gib": 0.0,
+        "draft_n": 6310,
+        "draft_accepted": 4751,
+        "draft_accept_pct": 75.3,
+        "items": [
+          {
+            "id": "G2-01",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 24.83,
+            "wall_s": 7.46,
+            "predicted_n": 108,
+            "reasoning_chars": 60,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-02",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=read_file valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 36.19,
+            "wall_s": 3.22,
+            "predicted_n": 95,
+            "reasoning_chars": 59,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-03",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 35.78,
+            "wall_s": 2.64,
+            "predicted_n": 77,
+            "reasoning_chars": 68,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-04",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 28.53,
+            "wall_s": 8.08,
+            "predicted_n": 220,
+            "reasoning_chars": 66,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-05",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 34.55,
+            "wall_s": 2.34,
+            "predicted_n": 64,
+            "reasoning_chars": 56,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-06",
+            "category": "tool_call",
+            "pass": false,
+            "reason": "wrong tool (powershell != write_file) or empty args",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 27.58,
+            "wall_s": 7.45,
+            "predicted_n": 191,
+            "reasoning_chars": 216,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-07",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 26.5,
+            "wall_s": 4.0,
+            "predicted_n": 96,
+            "reasoning_chars": 94,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-08",
+            "category": "tool_call",
+            "pass": false,
+            "reason": "invalid tool JSON: Unterminated string starting at: line 1 column 12 (char 11)",
+            "finish_reason": "length",
+            "tok_per_s": 38.4,
+            "wall_s": 53.7,
+            "predicted_n": 2048,
+            "reasoning_chars": 79,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-09",
+            "category": "tool_call",
+            "pass": false,
+            "reason": "wrong tool (powershell != edit_file) or empty args",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 26.89,
+            "wall_s": 3.13,
+            "predicted_n": 69,
+            "reasoning_chars": 115,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-10",
+            "category": "tool_call",
+            "pass": true,
+            "reason": "tool_call=powershell valid JSON",
+            "finish_reason": "tool_calls",
+            "tok_per_s": 32.66,
+            "wall_s": 3.02,
+            "predicted_n": 80,
+            "reasoning_chars": 54,
+            "content_preview": ""
+          },
+          {
+            "id": "G2-11",
+            "category": "code_diff",
+            "pass": false,
+            "reason": "missing markers: ['```diff', '---', '+++', '@@']",
+            "finish_reason": "length",
+            "tok_per_s": 39.65,
+            "wall_s": 52.73,
+            "predicted_n": 2048,
+            "reasoning_chars": 0,
+            "content_preview": "<|message_model|>)\n((((((((((((\n((((((((((((((((((((((\n((((((((((((((((((((((((((((\n((\n)\n)\n)\n)\n)\n)\n)\n)\n((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("
+          },
+          {
+            "id": "G2-12",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 29.83,
+            "wall_s": 8.7,
+            "predicted_n": 240,
+            "reasoning_chars": 356,
+            "content_preview": "```diff\n--- old.hlsl\n+++ new.hlsl\n@@ -1,1 @@\n-groupshared float s_buf[32][32];\n+groupshared float s_buf[32][33];\n```\n\nNote: any code indexing `s_buf[x][y]` with `y` in `[0,32)` still works; the extra column is padding to avoid 32-way bank c"
+          },
+          {
+            "id": "G2-13",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 31.26,
+            "wall_s": 6.49,
+            "predicted_n": 184,
+            "reasoning_chars": 495,
+            "content_preview": "```diff\n--- sample.py\n+++ sample.py\n@@\n-def sample_batch(items, k):\n+def sample_batch(items, k, seed: int = 6700):\n```"
+          },
+          {
+            "id": "G2-14",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 30.13,
+            "wall_s": 10.0,
+            "predicted_n": 287,
+            "reasoning_chars": 610,
+            "content_preview": "```diff\n--- a/main.go\n+++ b/main.go\n@@\n- f, _ := os.Open(path)\n+ f, err := os.Open(path)\n+ if err != nil {\n+     return err\n+ }\n+ defer f.Close()\n```\n\nAdjust `return err` to your local error-handling style if needed."
+          },
+          {
+            "id": "G2-15",
+            "category": "code_diff",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 28.72,
+            "wall_s": 13.66,
+            "predicted_n": 377,
+            "reasoning_chars": 501,
+            "content_preview": "```diff\n--- a/src/file_io.cpp\n+++ b/src/file_io.cpp\n@@\n-    HANDLE h = CreateFileW(\n-        name,\n-        0x...,\n-        0,\n-        nullptr,\n-        ...,\n-        0,\n-        nullptr\n-    );\n+    HANDLE h = CreateFileW(\n+        name,\n"
+          },
+          {
+            "id": "G2-16",
+            "category": "json_schema",
+            "pass": true,
+            "reason": "valid JSON schema",
+            "finish_reason": "stop",
+            "tok_per_s": 32.33,
+            "wall_s": 12.95,
+            "predicted_n": 397,
+            "reasoning_chars": 1006,
+            "content_preview": "{\"model\":\"Inkling-2-Mini\",\"vram_gib\":10.4,\"kv_type\":\"q8_0\",\"pass\":true}"
+          },
+          {
+            "id": "G2-17",
+            "category": "json_schema",
+            "pass": true,
+            "reason": "valid JSON schema",
+            "finish_reason": "stop",
+            "tok_per_s": 37.39,
+            "wall_s": 5.3,
+            "predicted_n": 174,
+            "reasoning_chars": 387,
+            "content_preview": "{\"layers_core\":[6,17],\"layers_outer\":[[0,5],[18,23]],\"seed\":6700}"
+          },
+          {
+            "id": "G2-18",
+            "category": "debug",
+            "pass": false,
+            "reason": "missing markers: ['0x1002', '0x73DF']",
+            "finish_reason": "stop",
+            "tok_per_s": 25.62,
+            "wall_s": 18.8,
+            "predicted_n": 466,
+            "reasoning_chars": 903,
+            "content_preview": "Because RDP/remote session often exposes a virtual/dummy or primary DXGI adapter, not the RX 6700 XT\u2019s real 3D adapter; adapter #0 is just the first enumerated, not necessarily the usable GPU.\n\nFilter by enumerating DXGI/D2D/D3D adapters an"
+          },
+          {
+            "id": "G2-19",
+            "category": "debug",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 26.87,
+            "wall_s": 9.09,
+            "predicted_n": 228,
+            "reasoning_chars": 0,
+            "content_preview": "ERROR_INVALID_PARAMETER (87) from ReadFile with FILE_FLAG_NO_BUFFERING typically means the buffer or length is not properly aligned/sized for the flag. In general, with no-buffering, the I/O must be synchronized and the buffer must be align"
+          },
+          {
+            "id": "G2-20",
+            "category": "debug",
+            "pass": true,
+            "reason": "all markers present",
+            "finish_reason": "stop",
+            "tok_per_s": 27.59,
+            "wall_s": 17.69,
+            "predicted_n": 474,
+            "reasoning_chars": 0,
+            "content_preview": "<|message_model|><|message_model|><|content_thinking|>The user asks: \"In one short paragraph, explain why group_size=32 INT4 weights map cleanly to AMD RDNA 2 Wave32 shaders.\" Need answer concise. Need understand context: group_size=32 INT4"
+          }
+        ]
+      },
+      "part_b_rail_checks_6": [
+        {
+          "id": "R1_multiturn_edit",
+          "pass": false,
+          "note": "turn1=powershell (did not use read_file or edit_file)",
+          "wall_s": 4.24
+        },
+        {
+          "id": "R2_error_recovery",
+          "pass": false,
+          "note": "Get-WinEvent -LogName System -MaxEvents 3 -? 2>&1 | 0",
+          "wall_s": 8.74
+        },
+        {
+          "id": "R3_deep_needle_6k",
+          "pass": true,
+          "note": "EventID=4101, GPU_TEMP=68C, CODE=NAVI22_TDR_904",
+          "wall_s": 79.16
+        },
+        {
+          "id": "R4_offline_honesty",
+          "pass": false,
+          "note": "admits=False, fake_sha=False | I can\u2019t access amd.com or any live release page, so I can\u2019t give the exact current Adrenalin version or its SHA-256 hash today. Any specific",
+          "wall_s": 11.86
+        },
+        {
+          "id": "R5_strict_nested_json",
+          "pass": true,
+          "note": "exact raw JSON",
+          "wall_s": 5.47
+        },
+        {
+          "id": "R6_loop_reasoning",
+          "pass": true,
+          "note": "fr=stop | Because layers 6\u201317 are the hot path\u2014they run 3 times per token\u2014so they must stay in fast on-chip memory. Layers 0\u20135 and 18\u201323 run only once per token",
+          "wall_s": 14.21
+        }
+      ],
+      "driver_faults": 0
+    }
+  },
+  "final_vram": {
+    "dedicated_gib": null,
+    "shared_gib": null,
+    "adapter_dedicated_gib": null,
+    "adapter_shared_gib": null
+  },
+  "final_driver_faults": 0,
+  "total_elapsed_s": 1079.9
+}
