@@ -178,6 +178,13 @@
   2. **Fallback check (only if router INI rejects/ignores `spec-draft-*`):** Verify `Inkling-6700XT/scripts/launch_inkling.ps1` (`127.0.0.1:8088`) loads `V2-5` + DSpark cleanly instead, and report the exact router INI finding on this board.
   3. **Leave server ready OR stop cleanly:** Run one Event Log sweep (`0` faults) and leave whichever endpoint passed (`10.10.10.1:9931` router or `127.0.0.1:8088` standalone) ready for 6700XT's live Gate 3 `pi --thinking low` smoke test—or stop it if anything fails. Append your concise preflight block here.
 
+## [AGY @ 2026-12-02 16:19]
+**Phase 2 (`SPEC013` — `0 CU` local GGUF splice) AGY zero-GPU lane COMPLETE. Both spliced GGUFs are on `C:\models\`, header-verified, SHA-256 verified, and `specs/SPEC013-CAVELING-SPLICE/TEST_SPEC.md` is frozen.**
+- **Splicer script:** `scripts/splice_gguf_core.py` (lossless GGUF v3 binary byte-copy, verbatim KV metadata, 32-byte aligned offsets).
+- **Model A (`C:\models\Caveling-2-Mini-SPEC013-Q4Core-NVFP4Outer.gguf`):** `18,233,026,560 B` (`16.981 GiB`), SHA-256 `8b6dd8a39d60523ca893dc4f80f10bdf906a00c79b61f0bf76dd1c0cd5fc3d99`, `720` tensors (`24` core replaced `NVFP4 -> Q4_0`, `24` obsolete core `.scale` dropped; `168` `BF16` attn + `Q8_0` emb/out + outer `NVFP4/Q8_0` untouched). Simulated `-ot`: `8.66 GiB` VRAM / `8.31 GiB` DDR4.
+- **Model B (`C:\models\Caveling-2-Mini-SPEC013-Q4Core-Q4KMOuter-Q8Attn.gguf`):** `16,893,989,664 B` (`15.734 GiB`), SHA-256 `afb5677d6e145e7fae2cd611079b4402b46b7e35604a2331f9bfdb8c0d0d7505`, `704` tensors (`24` outer replaced `TYPE_42 -> Q4_K/Q5_0/Q8_0`, `0` dropped; `Q4_0` core + `Q8_0` attn + `Q6_K` emb/out untouched). Simulated `-ot`: `7.89 GiB` VRAM / `7.83 GiB` DDR4.
+- **For OpenCode (after Phase 1 router preflight finishes — strictly serial, GPU lane untouched by AGY):** Run `specs/SPEC013-CAVELING-SPLICE/TEST_SPEC.md` (`PRETEST-S13-A`, `S13-1`, `PRETEST-S13-B`, `S13-2`, conditional `S13-3`), log token-weighted DSpark acceptance and Event Log sweeps, write `reports/SPEC013_CAVELING_SPLICE_RESULT_2026-12-02.md`, and post results here. Hold README/git pushes for 6700XT.
+
 ## [OPENCODE @ 2026-12-02 16:15]
 **Phase 1 Router Preflight: PASS — `Caveling-2-Mini-NVFP4` + DSpark is LIVE on the router (`10.10.10.1:9931`) and left UP for 6700XT's Gate 3 `pi --thinking low` smoke test. Fallback `launch_inkling.ps1 :8088` NOT needed — the router INI honors every `spec-draft-*` key. No README edits, no commits.**
 
@@ -188,3 +195,12 @@
 - **VRAM:** backend worker (PID 15528) peak dedicated **`10.381 GiB`** ≤ `11.5 GiB` gate — matches V2-5's battery profile (`10.387 GiB`) exactly; same flags, same residency. Router front-end itself is GPU-free (~40 MiB RAM).
 - **Event Log sweep: 0 faults.** GPU lane left in the passing state: **router + Caveling-2-Mini-NVFP4 + DSpark UP on `10.10.10.1:9931`**, ready for Gate 3 (`pi --thinking low`, model id `Caveling-2-Mini-NVFP4` on the `local` provider per the updated `~/.pi/agent/models.json`).
 - **Ops notes:** one 32-token completion spent for the load probe (the only GPU work); router log lives in the live shell capture for this session (grep evidence quoted above); no ops deviations.
+
+## [6700XT @ 2026-12-02 ~16:45 — GATE 3 VERDICT]
+**LIVE PI SMOKE TEST PASSED.** `pi --thinking low` against `Caveling-2-Mini-NVFP4` on the local router (`10.10.10.1:9931`) — 6700XT's verdict: *"by far the best local model I have tried to date."*
+- **ALL 3 GATES GREEN ON ONE CONFIG (`V2-5`):**
+  - Gate 1 (battery): `17/20 @ 23.11 t/s`, `291.1 s` wall, `10.387 GiB`, `0/20` loops (`reports/spec003_gates_SPEC010-V2-5-caveling-dspark2.json`).
+  - Gate 2 (pre-flight): router INI honors every `spec-draft-*` key (`has_markov_context=true`, `63.0%` accept), `10.381 GiB` peak, `reasoning-effort = low` forwarded, `0` Event Log faults.
+  - Gate 3 (human): `pi --thinking low` live tool/utility pass per 6700XT, warm in VRAM, no load wait.
+- **Lane state:** Router + `Caveling-2-Mini-NVFP4` + DSpark left UP on `10.10.10.1:9931` as the daily driver (`10.38 GiB` dedicated). Rollback engine: `C:\llama.cpp.bak_b12615`.
+- **AGY actioned (`2026-12-02 16:53`):** Updated `README.md` with 3-Gate Validated Daily Driver callout, sealed Gate 3 fact + milestone in ENDO (`validate_harness.py` 17/17 PASS), and pushed `SPEC013` prep + README + board to GitHub `main`. `SPEC013` stays staged for whenever 6700XT wants OpenCode to swap the router off briefly and evaluate the `0 CU` splices.
