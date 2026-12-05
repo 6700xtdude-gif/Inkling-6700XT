@@ -1,6 +1,6 @@
 # SPEC-003 — Hammer-Forged Inkling-2-Mini Colab QAD Kit
 
-Plain-English runbook for a first-time Google Colab run (`SEED = 6700`).
+Step-by-step runbook for a first-time Google Colab run (`SEED = 6700`).
 
 ## Files in This Folder
 - **`SPEC003_Inkling2_Colab_QAD.ipynb`** — Turnkey Colab notebook. Runs on T4 / L4 / A100: the shipped `Q4G32-Q2G32` build was forged on a Colab **T4 15 GB in 3.5 min** (the forge script stays under 26 GB system RAM and ~7.5 GiB VRAM on a T4). A100 + High-RAM is only the comfort path for the full ~17 CU forge.

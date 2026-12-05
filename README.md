@@ -12,7 +12,7 @@
 > - **Zero-Forge Middleweight (`0 CU`, `S12-2`):** Stock `Caveling-2-Mini-Q4_K_M.gguf` + DSpark `n-max 2` hits **`16/20 @ 25.08 tok/s`** (`292.2 s` wall, `11.08 GiB` VRAM, `58.9%` accept, **`0/20` thinking loops**) ([SPEC012 Report](reports/SPEC012_CAVELING_Q4KM_RESULT_2026-12-02.md), [S12-2 JSON](reports/spec003_gates_SPEC012-S12-2-q4km-dspark2.json)).
 > - **Speed Pick (`11.22 CU`, `S11-3`):** Forged `11.11 GiB` `Q4G32/Q2G32` (`Q8_0` attn) + DSpark hits **`31.01 tok/s`** (`289.4 s` wall, **`9.11 GiB` VRAM**, `70.7%` accept) at **`15/20`** ([SPEC011 Report](reports/SPEC011_CAVELING_FORGE_RESULT_2026-12-02.md), [S11-3 JSON](reports/spec003_gates_SPEC011-S11-3-q8attn-dspark2.json)).
 
-**A plain-English field guide—with full lab receipts—for running Thinking Machines Lab's 26.5B looped MoE family (**Inkling 2 Mini** and Caveman's concise-reasoning post-train, **Caveling 2 Mini**) on a 2021 mid-range gaming GPU using standard `llama.cpp` on Windows 11.**
+**A jargon-free field guide—with full lab receipts—for running Thinking Machines Lab's 26.5B looped MoE family (**Inkling 2 Mini** and Caveman's concise-reasoning post-train, **Caveling 2 Mini**) on a 2021 mid-range gaming GPU using standard `llama.cpp` on Windows 11.**
 
 If you own a **12 GB AMD Radeon RX 6700 XT** (`gfx1031` / RDNA 2) and just realized it might actually run serious local AI—not just tiny toy chatbots—this repo is built for you. And if you review local AI hardware on YouTube or test builds yourself, every single number on this page has reproducible commands, locked random seeds, and raw JSON logs in [`reports/`](reports/) and [`specs/`](specs/).
 
@@ -45,11 +45,11 @@ That gives you **`6 + 3×12 + 6 = 48` logical layers** of depth while storing on
 
 ---
 
-## 2. Plain-English Glossary (No Jargon Required)
+## 2. Glossary (No Jargon Required)
 
 New to running local LLMs? Here are the only five terms you need to understand this entire repo:
 
-| Term | Plain-English Meaning |
+| Term | What It Actually Means |
 | :--- | :--- |
 | **VRAM vs. System RAM** | **VRAM** is the fast `12 GB` workbench sitting right on your 6700 XT (`~384 GB/s`). **System RAM** (`64 GB` DDR4) is the much bigger, slower warehouse down the hallway. Things on the workbench fly; trips to the warehouse cost speed. |
 | **Quantization (`Q4`, `Q2`)** | Smart compression for AI weights—like saving a giant RAW photo as a sharp JPEG. `Q4` stores each weight in ~4 bits instead of 16; `Q2` squeezes it down to ~2 bits. Smaller files fit better, but compressing too hard makes the model sloppy. |

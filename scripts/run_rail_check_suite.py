@@ -325,7 +325,7 @@ def main() -> int:
     out_json = ROOT / "reports" / "self_guided_rail_check_2026-12-02.json"
     out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
-    # Write plain-English field guide report
+    # Write the field-guide style report
     md = [
         "# Self-Guided Rail-Check & Live `low`-Effort Comparison (2026-12-02)",
         "",
