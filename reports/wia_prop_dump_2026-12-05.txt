@@ -1,0 +1,51 @@
+WIA property dump — Canon MF8200C ser_54271E5424CE over SSH from 3d2a
+Date: 2026-12-05 (night session, SPEC019 scanner-lever control inventory)
+Method: scp wia_prop_dump.ps1 -> 3d2a -> powershell -ExecutionPolicy Bypass -File
+       (read-only enumeration + write-back test, NO Transfer — scanner never moved)
+Source receipt: live probe output, this file is the verbatim capture.
+
+=== KEY FINDINGS ===
+
+Controllable item properties (ro=False, writable per driver flags):
+
+  [6147] Horizontal Resolution : RANGE 50..600 step 1  (default 300)
+  [6148] Vertical Resolution   : RANGE 50..600 step 1  (default 300)
+  [6146] Current Intent        : LIST [1, 2, 4, 65536, 131072] (pitrun recipe uses 4)
+  [6149] Horizontal Start Pos  : RANGE 0..2534
+  [6150] Vertical Start Pos    : RANGE 0..3492
+  [6151] Horizontal Extent     : RANGE 16..2550 (pixels, max scales with DPI)
+  [6152] Vertical Extent       : RANGE 16..3508 (pixels)
+  [6154] Brightness            : RANGE -127..127 step 1  (default 0)   <-- NEW LEVER
+  [6155] Contrast             : RANGE -127..127 step 1  (default 0)   <-- NEW LEVER
+  [6159] Threshold             : RANGE 0..255 step 1, default 128      <-- NEW LEVER (1-bit mode)
+  [6157] Rotation              : LIST [0,1,2,3] (driver-side 0/90/180/270) <-- NEW LEVER
+  [4103] Data Type             : LIST [0, 2, 3]  (0=1-bit threshold, 2=8-bit gray, 3=24-bit RGB)
+  [4104] Bits Per Pixel        : LIST [1,8,24]  (set via Data Type; direct set rejected per pitrun)
+  [6153] Photometric Interpretation : LIST [0,1] (B&W polarity)        <-- NEW LEVER
+  [4108] Media Type            : LIST [128, 2]
+  [4107] Compression           : LIST [0] only (no compression options)
+  [4120] Color Profile Name    : sRGB only
+  [4106] Format                : BMP (GUID B96B3CAB = WiaImgFmt_BMP)
+
+NOT exposed over WIA (ScanGear/MF Toolbox UI only, unreachable on the Caveling pipe):
+  - descreen / sharpen / "remove lines" / text-enhance: ABSENT from the property set.
+
+Device facts:
+  Optical resolution: 600x600 | Bed: 8500 x 11694 thousandths (8.5" x 11.694")
+  Max Scan Time: 3,600,000 ms | Firmware 1.00 | Driver 3.0.0.0 | WIA 2.0
+  Default item: 850x1169 px (the known 1-bit B&W crop wall, confirmed as defaults)
+  Document Handling Status 34 (flatbed path)
+
+Write-back test note (honest disclosure):
+  Numeric property write-backs in the probe script FAILED with a PowerShell COM
+  casting artifact ('Unable to cast System.Int32 to System.String') — this is a
+  probe-script bug class, NOT driver refusal: rung-3b receipts prove the 8-property
+  numeric recipe sets cleanly (byte-identical scans). String-typed props
+  (Color Profile Name, Format) wrote back OK.
+  NEW levers (Brightness/Contrast/Threshold/Rotation/Polarity) are flagged
+  writable but UNPROVEN in pixels — needs one probe scan to verify they move
+  actual image content.
+
+Device connected over SSH without error (panel Scan type state not proven by
+connect alone — rung-3a showed enumeration works even when Transfer() nulls;
+a 1-scan Transfer probe is the panel-state test).

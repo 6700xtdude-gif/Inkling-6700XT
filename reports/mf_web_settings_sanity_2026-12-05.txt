@@ -1,0 +1,41 @@
+MF8200C web GUI settings sanity check - 2026-12-05 (~22:55 local)
+Method: HttpWebRequest + CookieContainer (proven pitrun pattern), System Manager
+login (7654321/7654321), read-only crawl. Receipt = verbatim page dumps.
+
+TIMER SETTINGS (p_timer.html):
+  Date Format: MM/DD/YYYY | Time Format: 12 Hour (AM/PM)
+  Current Date/Time: 12/05/2026 04:09:37 PM | Time Zone: UTC-6:00 | DST: On
+  Auto Reset Time: 9 min. | Function After Auto Reset: Selected Function
+  Auto Sleep Time: 240 min.   <-- max, unchanged from the agent's months-old setting
+  Auto Offline Time: 60 min.  <-- max, unchanged
+
+PREFERENCES (p_preference.html):
+  Energy Saver Alert: Off
+  Default Screen after Startup/Restoration: Scan
+  Message Display Time: 2 sec.
+
+SYSTEM MANAGEMENT (m_system.html):
+  System Manager ID/PIN: displays "Not set." (factory-default auth state;
+  the 7654321 login works - consistent with Canon default behavior)
+  Device Name: MF8200C Series | Display Job Log: On
+
+VERDICT (sanity check ordered by 6700XT):
+  - Web-side timeout settings are UNCHANGED from his memory: Auto Sleep 240
+    and Auto Offline 60 are still maxed. Auto Reset Time 9 min is at default,
+    not maxed.
+  - Printer clock reads the correct CURRENT date/time -> NOT a hard factory
+    reset (clock would be lost/zeroed).
+  - Therefore the panel Scan-type revert is NOT a settings wipe. Remote
+    Scanner mode is a front-panel function state, not a persistent web
+    setting. Two candidate mechanisms, not yet distinguished:
+    (a) overnight power-cycle returned the panel to its boot function
+        (Default Screen after Startup/Restoration: Scan boots into the Scan
+        menu, but the Remote Scanner sub-mode apparently does not survive);
+    (b) Auto Reset Time (9 min) returns the panel to its base function after
+        idle, dropping the scan mode.
+  - Distinguishing test (cheap, later, his call): set Remote Scanner, leave
+    the panel idle 10+ min with no scan, crew probe. Drops = mechanism (b);
+    holds = mechanism (a).
+
+Crawl bug disclosed: first crawl fetched /logout.cgi as if it were a content
+link and killed the session mid-crawl; fixed by skipping logout links.
