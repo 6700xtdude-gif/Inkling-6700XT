@@ -2,7 +2,7 @@
 # (127.0.0.1:8080) via the OpenAI-compatible chat endpoint and dump the raw
 # JSON reply. Execution mechanics only; the frozen prompt, seed, and gates
 # live in specs/SPEC014-CAVELING-VISION/TEST_SPEC.md.
-# Usage: uv run python scripts/ask_spec014_vision.py <image_path> <out_json>
+# Usage: uv run python scripts/ask_spec014_vision.py <image_path> <out_json> [max_tokens]
 import base64
 import json
 import sys
@@ -14,9 +14,10 @@ PROMPT = (
 )
 
 def main() -> int:
-    if len(sys.argv) != 3:
-        print("usage: ask_spec014_vision.py <image_path> <out_json>")
+    if len(sys.argv) not in (3, 4):
+        print("usage: ask_spec014_vision.py <image_path> <out_json> [max_tokens]")
         return 2
+    max_tokens = int(sys.argv[3]) if len(sys.argv) == 4 else 512
     with open(sys.argv[1], "rb") as f:
         img_b64 = base64.b64encode(f.read()).decode("ascii")
     body = {
@@ -32,7 +33,7 @@ def main() -> int:
                 ],
             }
         ],
-        "max_tokens": 512,
+        "max_tokens": max_tokens,
         "temperature": 0.0,
         "seed": 6700,
     }

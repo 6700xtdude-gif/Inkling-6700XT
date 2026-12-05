@@ -1,0 +1,39 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Shapes:\n- Red square\n- Blue circle\n- Green triangle\n- Yellow star\n\nText: SPEC014 6700",
+        "reasoning_content": "The user wants me to describe the image, list every shape with color, then quote any text exactly.\n\nLooking at the image:\n- Red square (top left)\n- Blue circle (top right)\n- Green triangle (bottom left)\n- Yellow star (bottom right)\n- Text in center: \"SPEC014 6700\"\n\nLet me list shapes and colors, then quote text exactly."
+      }
+    }
+  ],
+  "created": 1796432174,
+  "model": "C:\\models\\Caveling-2-Mini-NVFP4.gguf",
+  "system_fingerprint": "b12917-b9073e548",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 119,
+    "prompt_tokens": 341,
+    "total_tokens": 460,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-Vucd3rj1N1jhVtRx1UfZEOXkhVtsYkos",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 341,
+    "prompt_ms": 4124.487,
+    "prompt_per_token_ms": 12.095269794721409,
+    "prompt_per_second": 82.67694867264704,
+    "predicted_n": 119,
+    "predicted_ms": 4967.054,
+    "predicted_per_token_ms": 42.093677966101694,
+    "predicted_per_second": 23.75653657077213,
+    "draft_n": 100,
+    "draft_n_accepted": 68
+  }
+}
