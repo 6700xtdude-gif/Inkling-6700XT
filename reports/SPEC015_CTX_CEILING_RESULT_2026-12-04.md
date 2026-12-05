@@ -54,6 +54,10 @@ Disclosed oddities (kept honest, not smoothed over):
 - Helpers committed: `scripts/serve_spec015.ps1`, `scripts/measure_vram_spec015.py` (house PID-scoped probe), `scripts/fill_ctx_spec015.py`, `scripts/compact_sim_spec015.py`.
 - Cross-linked memory records (parallel session, 2026-12-04): candidate facts `workflow.lexrank_session_diversity_watch_20261204` (hypothesis) and `llamacpp.kv_prefix_stable_prompt_no_variables_20261204` (documented). This run converts their warning into a measured price: **~5.4 min per compact at pi's shape.**
 
+## Environment Disclosure (added 2026-12-04 post-run, Pan Pan Pan)
+
+The Architect reported (2026-12-04 evening) a BIOS change on 2026-12-02/03 that was unlogged at run time: **ReBAR corrected to fully enabled (was partial), PXE enabled, HDMI display left on the GPU.** All SPEC015 cells (2026-12-04) are post-change; the sealed 32K idle/peak anchors they lean on (V2-5 `10.387 GiB`, SPEC010) are pre-change. VRAM deltas of a few tenths of a GiB and the idle-decode probe numbers therefore carry an environment caveat. Full record: endo `MEMORY/FACTS.jsonl` fact `hardware.bios_env_change_rebar_pxe_hdmi_20261202_03`. Tonight's cells are internally consistent (single evening, single environment) and stand as the first clean post-change baseline; the clean falsification test is a same-environment A/B re-anchor of the text-only daily driver (hypothesis, not yet run).
+
 ## Deltas, No Verdict (6700XT judges)
 
 - Vision (SPEC014) costs `+0.214 GiB` and `-2.9%` battery decode.

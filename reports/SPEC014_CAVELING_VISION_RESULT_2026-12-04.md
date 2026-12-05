@@ -33,6 +33,10 @@
 5. Tier B ground truth was supplied by a cloud vision model (Grok 4.7 subagent, machine-reported), not a human; Caveling's reply independently agreed with it on all four frozen details.
 6. Wall clock: ~30 min end to end (queue start to router restore; sampler last row `19:07:54` local). Event log Level 1/2: 0 across all sweeps. `B2-bf16` contingency not triggered.
 
+## Environment Disclosure (added 2026-12-04 post-run, Pan Pan Pan)
+
+The Architect reported (2026-12-04 evening) a BIOS change on 2026-12-02/03 that was unlogged at run time: **ReBAR corrected to fully enabled (was partial), PXE enabled, HDMI display left on the GPU.** This run (2026-12-04) is post-change; the sealed V2-5 anchor (2026-12-01/02) is pre-change. The G4 comparison (`17/20` same failure IDs, `22.44` vs `23.11 t/s`, `10.601` vs `10.387 GiB`) therefore **crosses an environment boundary** — the identical failure set supports the quality no-regression read, but single-digit-percent speed and VRAM deltas carry this caveat and are not attributable to the mmproj lever alone. Full record: endo `MEMORY/FACTS.jsonl` fact `hardware.bios_env_change_rebar_pxe_hdmi_20261202_03`. Tonight's numbers stand as the first clean post-change baseline.
+
 ## Deltas, No Verdict (6700XT judges)
 
 - `10.387 -> 10.601 GiB` (+0.214, VRAM cost of eyes)
