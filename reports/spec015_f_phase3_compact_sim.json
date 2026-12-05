@@ -1,0 +1,12 @@
+{
+  "wall_s": 3.12,
+  "usage": {
+    "completion_tokens": 64,
+    "prompt_tokens": 16,
+    "total_tokens": 80,
+    "prompt_tokens_details": {
+      "cached_tokens": 12
+    }
+  },
+  "content": "It looks like your message came through as just \"l\" \u2014 possibly a"
+}

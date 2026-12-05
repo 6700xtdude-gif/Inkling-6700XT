@@ -1,0 +1,12 @@
+{
+  "wall_s": 6.18,
+  "usage": {
+    "completion_tokens": 64,
+    "prompt_tokens": 23438,
+    "total_tokens": 23502,
+    "prompt_tokens_details": {
+      "cached_tokens": 23291
+    }
+  },
+  "content": ""
+}
