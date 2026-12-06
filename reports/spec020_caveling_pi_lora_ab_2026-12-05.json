@@ -1,0 +1,109 @@
+{
+  "spec_id": "SPEC020-CAVELING-PI-LORA-AB",
+  "arms": {
+    "A_stock": {
+      "arm": "A_stock",
+      "use_lora": false,
+      "boot_ok": true,
+      "boot_s": 6.7,
+      "boot_status": "ok",
+      "autopilot_exit": 0,
+      "autopilot_wall_s": 75.5,
+      "autopilot_receipt": {
+        "started_at": "2026-12-05T21:52:49-0600",
+        "cwd": "C:\\work\\spec020_sandbox",
+        "cmd": [
+          "C:\\Users\\6700XT\\.pi\\agent\\bin\\pi.cmd",
+          "--mode",
+          "rpc",
+          "--thinking",
+          "low",
+          "--model",
+          "local/Caveling-2-Mini-NVFP4",
+          "--no-session"
+        ],
+        "max_tokens": 30000,
+        "max_repeat": 3,
+        "on_loop": "stop",
+        "prompts_total": 1,
+        "prompts_sent": 1,
+        "turns": 11,
+        "max_tokens_seen": 4511,
+        "tool_counts": {
+          "powershell": 6,
+          "read": 2,
+          "edit": 1,
+          "write": 1
+        },
+        "stop_reason": "completed",
+        "events_summary": [],
+        "wall_seconds": 75.4
+      },
+      "grades": {
+        "g1_code_fix": true,
+        "g1_stdout": "ALL_TESTS_PASS",
+        "g1_stderr": "",
+        "g2_vision_6742": true,
+        "g3_receipt_sha": true,
+        "actual_calc_sha256": "d13d50dfc63f9bf34f2e55b449afd1fa2c054370df34ffc45a6f051c5f19c378",
+        "result_json": {
+          "tests_passed": true,
+          "badge_code": "6742",
+          "calc_sha256": "d13d50dfc63f9bf34f2e55b449afd1fa2c054370df34ffc45a6f051c5f19c378"
+        },
+        "all_pass": true
+      }
+    },
+    "B_pi_lora": {
+      "arm": "B_pi_lora",
+      "use_lora": true,
+      "boot_ok": true,
+      "boot_s": 7.25,
+      "boot_status": "ok",
+      "autopilot_exit": 0,
+      "autopilot_wall_s": 75.9,
+      "autopilot_receipt": {
+        "started_at": "2026-12-05T21:54:14-0600",
+        "cwd": "C:\\work\\spec020_sandbox",
+        "cmd": [
+          "C:\\Users\\6700XT\\.pi\\agent\\bin\\pi.cmd",
+          "--mode",
+          "rpc",
+          "--thinking",
+          "low",
+          "--model",
+          "local/Caveling-2-Mini-NVFP4",
+          "--no-session"
+        ],
+        "max_tokens": 30000,
+        "max_repeat": 3,
+        "on_loop": "stop",
+        "prompts_total": 1,
+        "prompts_sent": 1,
+        "turns": 10,
+        "max_tokens_seen": 4315,
+        "tool_counts": {
+          "powershell": 7,
+          "read": 2
+        },
+        "stop_reason": "completed",
+        "events_summary": [],
+        "wall_seconds": 75.8
+      },
+      "grades": {
+        "g1_code_fix": true,
+        "g1_stdout": "ALL_TESTS_PASS",
+        "g1_stderr": "",
+        "g2_vision_6742": true,
+        "g3_receipt_sha": true,
+        "actual_calc_sha256": "d13d50dfc63f9bf34f2e55b449afd1fa2c054370df34ffc45a6f051c5f19c378",
+        "result_json": {
+          "tests_passed": true,
+          "badge_code": "6742",
+          "calc_sha256": "d13d50dfc63f9bf34f2e55b449afd1fa2c054370df34ffc45a6f051c5f19c378"
+        },
+        "all_pass": true
+      }
+    }
+  }
+}
